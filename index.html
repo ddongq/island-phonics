@@ -37,47 +37,50 @@ body{font-family:var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0p
 .stage{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;container-type:inline-size;background:#bfe6ee;box-shadow:0 18px 50px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
 .stage:fullscreen{border-radius:0;width:min(100vw,177.78vh);height:auto;margin:auto}
 .stage::backdrop{background:#000}
-.bg{position:absolute;inset:0;width:100%;height:100%}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .bg.forest{display:none}
 .lv2 .bg.island{display:none}
 .lv2 .bg.forest{display:block}
 .lv2 .stage{background:#dff0c6}
-.flies circle{animation:fly 3.4s ease-in-out infinite}
-.flies circle:nth-child(2n){animation-delay:-1.2s}
-.flies circle:nth-child(3n){animation-delay:-2.1s}
-@keyframes fly{0%,100%{opacity:.25;transform:translate(0,0)}50%{opacity:1;transform:translate(14px,-18px)}}
-.rays{animation:rays 7s ease-in-out infinite}
-@keyframes rays{50%{opacity:.55}}
-.waves{animation:waves 9s linear infinite}
-.waves.slow{animation-duration:14s}
-@keyframes waves{to{transform:translateX(-400px)}}
-.drift{animation:drift 60s linear infinite}
-@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(1700px)}}
-.foam{animation:foam 4s ease-in-out infinite}
-@keyframes foam{50%{transform:translateY(6px)}}
 
+/* painted characters: one scale (--k = stage width per source pixel) for every sprite, all on one ground line */
+.stage{--k:.04cqw}
 .char{position:absolute;bottom:5%;cursor:pointer}
-#cw{left:3.5%;width:14.5%;transition:transform .9s cubic-bezier(.3,1.3,.5,1)}
-#mc{left:17%;width:15.5%;bottom:4%;transition:transform 1s cubic-bezier(.3,1.3,.5,1) .15s}
-.char svg{display:block;width:100%;height:auto;overflow:visible}
-.away #cw,.away #mc{transform:translateX(-160%)}
-.cw-body{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.char img{position:absolute;bottom:0;display:block;width:calc(var(--w,200) * var(--k));height:auto;max-width:none;pointer-events:none;-webkit-user-drag:none}
+#cw{left:3.5%;width:calc(187 * var(--k));height:calc(679 * var(--k));transition:transform .9s cubic-bezier(.3,1.3,.5,1)}
+#tin{left:12%;width:calc(310 * var(--k));height:calc(445 * var(--k));transition:transform 1s cubic-bezier(.3,1.3,.5,1) .15s}
+.away #cw,.away #tin{transform:translateX(-40cqw)}
+.cw-body,.tin-body{position:absolute;inset:0;transform-origin:50% 100%}
+.cw-body{animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-1.6%)}}
-.cw-wave{transform-box:view-box}
-.waving .cw-wave{animation:wave .45s ease-in-out 4}
-@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
-.cw-eyes{animation:blink 4.2s infinite;transform-origin:100px 108px;transform-box:view-box}
-@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-.mc-inner{transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite}
-@keyframes sway{50%{transform:rotate(-1.5deg) translateY(-1%)}}
-.mc-hop{transform-box:fill-box;transform-origin:50% 100%}
-.cw-happy,.mc-happy{opacity:0;transition:opacity .12s}
-.happy .cw-happy,.happy .mc-happy{opacity:1}
-.happy .cw-eyes,.happy .cw-mouth,.happy .mc-eyes,.happy .mc-mouth{opacity:0}
-.jump{animation:jump .9s cubic-bezier(.3,.7,.4,1)}
+/* Chaewon: base + blink/happy/wave frames stacked, aligned by right edge (the wave arm reaches out to the left) */
+#cw img{right:0}
+.cw-blink,.cw-happy,.cw-wave{opacity:0}
+.cw-blink{animation:blink 4.2s linear infinite}
+@keyframes blink{0%,96.4%{opacity:0}96.5%,100%{opacity:1}}
+.cw-happy{transition:opacity .12s}
+.happy .cw-happy{opacity:1}
+.happy .cw-blink{visibility:hidden}
+.waving .cw-wave{animation:frameOn .45s 4}
+.waving .cw-base,.waving .cw-happy,.waving .cw-blink{animation:frameOff .45s 4}
+@keyframes frameOn{from,to{opacity:1}}
+@keyframes frameOff{from,to{opacity:0}}
+/* Tin: base pose + same-pose overlay (rust fading away), centred on one spot */
+#tin img{left:50%;transform:translateX(-50%)}
+.tin-over{opacity:0}
+.tin-lamp{position:absolute;left:calc(50% + var(--lx,0) * var(--k));bottom:calc(var(--lb,400) * var(--k));width:calc(120 * var(--k));height:calc(120 * var(--k));transform:translate(-50%,50%);pointer-events:none}
+.tin-lamp::before,.tin-lamp::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,246,190,.85) 0,rgba(255,214,92,.45) 30%,rgba(255,214,92,0) 70%);mix-blend-mode:screen;opacity:0}
+.lit .tin-lamp::before{opacity:1;animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{opacity:.55;transform:scale(.85)}}
+.beat .tin-lamp::after,.tap .tin-lamp::after{animation:flash .6s ease-out}
+@keyframes flash{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(2.2)}100%{opacity:0;transform:scale(1.2)}}
+/* asleep (lamp dark): only a faint, small flicker in time with the sounds */
+#tin:not(.lit).beat .tin-lamp::after,#tin:not(.lit).tap .tin-lamp::after{animation:flicker .6s ease-out}
+@keyframes flicker{0%{opacity:0;transform:scale(.4)}25%{opacity:.33;transform:scale(.75)}100%{opacity:0;transform:scale(.5)}}
+.beat .tin-body{animation:tinwob .55s ease-in-out}
+@keyframes tinwob{25%{transform:rotate(-4deg)}60%{transform:rotate(3deg)}85%{transform:rotate(-1deg)}}
+.tap .tin-body{animation:jump .9s cubic-bezier(.3,.7,.4,1)}
 @keyframes jump{0%{transform:none}15%{transform:translateY(4%) scale(1.06,.92)}45%{transform:translateY(-38%) rotate(-6deg) scale(.96,1.05)}70%{transform:translateY(0) scale(1.08,.9)}85%{transform:translateY(-8%)}100%{transform:none}}
-.hop{animation:hop .5s cubic-bezier(.3,.7,.4,1)}
-@keyframes hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-22%) scaleY(1.04)}70%{transform:translateY(2%) scaleY(.96)}}
 
 /* letter */
 #letter{position:absolute;z-index:1;left:33%;top:9%;width:32%;text-align:center;font:700 17cqw/1.05 var(--f-letter);color:var(--ink);cursor:pointer;opacity:0;pointer-events:none}
@@ -113,8 +116,8 @@ body{font-family:var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0p
 .bubble{position:absolute;background:var(--cream);color:var(--ink);font:400 2.5cqw/1.25 var(--f-kid);padding:1.1cqw 2cqw;border-radius:2cqw;box-shadow:0 .5cqw 1.5cqw rgba(43,58,85,.2);opacity:0;transform:scale(.6);transform-origin:20% 100%;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1);pointer-events:none;max-width:24cqw}
 .bubble::after{content:"";position:absolute;left:3cqw;bottom:-1.4cqw;border:1.4cqw solid transparent;border-top-color:var(--cream);border-bottom:0}
 .bubble.on{opacity:1;transform:none}
-#bcw{left:5%;bottom:50%}   /* just above Chaewon's head */
-#bmc{left:21%;top:52%;font-size:3cqw}
+#bcw{left:4%;bottom:calc(5% + 679 * var(--k) + .8cqw)}   /* just above Chaewon's head */
+#btin{left:14.5%;bottom:calc(5% + var(--tinh,442) * var(--k) + .8cqw)}   /* above Tin's head; --tinh follows the pose */
 .dots{display:flex;gap:.8cqw;margin-top:.6cqw}
 .dots i{width:1.4cqw;height:1.4cqw;border-radius:50%;background:#dfe5ef}
 .dots.run i{animation:dotfill .25s ease-out forwards}
@@ -260,8 +263,44 @@ body{font-family:var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0p
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 28px;color:var(--muted);font-size:14px;line-height:1.65;border-top:1px solid rgba(255,248,236,.1);padding-top:14px}
 .notes p{margin:0;min-width:0}
 .notes b{color:var(--cream);font-weight:400;font-family:var(--f-kid)}
+/* ---------- story cuts (prologue, bridge, finale): a full cover over the stage, text only ---------- */
+#story{position:absolute;inset:0;z-index:10;background:#1b2540;display:none;cursor:pointer;outline:none}
+#story.on{display:block;animation:fadein .4s ease-out}
+@keyframes fadein{from{opacity:0}}
+#story .scut{position:absolute;inset:0}
+#story .sbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#story .stin{position:absolute;left:40%;bottom:6%;transform:translateX(-50%);width:calc(var(--w,202) * .1cqw);height:auto;display:none}
+#story .scut.r0 .stin{display:block}
+#story .slamp{position:absolute;width:5cqw;height:5cqw;border-radius:50%;transform:translate(-50%,50%);background:radial-gradient(circle,rgba(255,246,190,.95) 0,rgba(255,214,92,.5) 30%,rgba(255,214,92,0) 70%);mix-blend-mode:screen;opacity:0;pointer-events:none}
+#story .scut.blink .slamp{animation:sblink 2.4s ease-in-out .6s infinite}
+@keyframes sblink{0%,100%{opacity:0;transform:translate(-50%,50%) scale(.4)}12%{opacity:.9;transform:translate(-50%,50%) scale(1)}24%{opacity:0;transform:translate(-50%,50%) scale(.5)}}
+#story .stext{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:max-content;max-width:86%;background:rgba(27,37,64,.86);color:var(--cream);font:400 2.6cqw/1.4 var(--f-kid);padding:1.4cqw 3cqw;border-radius:2cqw;text-align:center;text-wrap:balance}
+#story .stext p{margin:0}
+#story .stext p+p{margin-top:.7cqw}
+#story .scut.r0 ~ .stext{bottom:auto;top:14%;left:auto;right:4%;transform:none;max-width:44%}
+#story .snext{position:absolute;right:2.4%;bottom:3%;font:400 1.8cqw/1 var(--f-kid);color:var(--cream);opacity:.75}
+#story .sskip{position:absolute;right:2%;top:3%;font:400 1.9cqw/1 var(--f-kid);border:0;border-radius:99px;background:rgba(27,37,64,.75);color:var(--cream);padding:.8cqw 1.8cqw;cursor:pointer}
+#story .sgo{position:absolute;right:5%;bottom:10%;display:none;background:var(--coral);box-shadow:0 .5cqw 0 #b3402f}
+#story.last .sgo.has{display:block}
+#story.last .snext,#story.wait .snext{display:none}
+#story .sdots{position:absolute;left:50%;top:3%;transform:translateX(-50%);display:flex;gap:.8cqw}
+#story .sdots i{width:1.1cqw;height:1.1cqw;border-radius:50%;background:rgba(255,248,236,.4)}
+#story .sdots i.cur{background:var(--sun)}
+#story button:focus-visible{outline:.4cqw solid var(--sun);outline-offset:.3cqw}
+/* sticker moment: a firefly flies from the sticker into Tin's lamp; rust flakes drop in the forest episodes */
+.firefly{position:absolute;z-index:4;left:0;top:0;width:2.2cqw;height:2.2cqw;margin:-1.1cqw 0 0 -1.1cqw;border-radius:50%;background:radial-gradient(circle,#fffbe0 0,#ffe680 35%,rgba(255,214,92,0) 70%);pointer-events:none;animation:flyto .9s cubic-bezier(.45,0,.3,1) forwards}
+@keyframes flyto{0%{transform:translate(var(--x0),var(--y0)) scale(.6)}50%{transform:translate(var(--xm),var(--ym)) scale(1.3)}100%{transform:translate(var(--x1),var(--y1)) scale(.5);opacity:.2}}
+.rust{position:absolute;z-index:4;width:.9cqw;height:.7cqw;border-radius:30% 50% 40% 60%;background:#a5542a;pointer-events:none;animation:rustfall .9s cubic-bezier(.5,0,.8,.6) forwards}
+@keyframes rustfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),7cqw) rotate(200deg);opacity:0}}
+/* title: story again + parent setting */
+#title .tfoot{position:absolute;right:2%;bottom:3%;display:flex;flex-direction:column;align-items:flex-end;gap:.8cqw}
+#title .tfoot .again2{font:400 1.8cqw/1 var(--f-kid);border:.25cqw solid var(--ink);background:rgba(255,248,236,.85);color:var(--ink);border-radius:99px;padding:.7cqw 1.6cqw;cursor:pointer}
+#title details{font:400 1.6cqw/1.3 var(--f-kid);color:var(--ink);background:rgba(255,248,236,.85);border-radius:1.2cqw;padding:.5cqw 1.2cqw}
+#title summary{cursor:pointer}
+#title details label{display:flex;align-items:center;gap:.8cqw;margin-top:.6cqw}
+#title details select{font:inherit;color:var(--ink);background:var(--cream);border:.2cqw solid var(--ink);border-radius:.8cqw;padding:.2cqw .6cqw}
 @media (max-width:560px){.ctl span.t{display:none}.ctl{padding:0 13px}}
-@media (prefers-reduced-motion:reduce){.waves,.drift,.foam,.cw-body,.mc-inner,#playBig{animation:none}.drop,.card,.pulse,.hop{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.cw-body,#playBig,.lit .tin-lamp::before{animation:none}.drop,.card,.pulse,.beat .tin-body,.tap .tin-body{animation-duration:.01s}.tin-lamp::after{animation:none!important}}
 </style>
 
 <div class="wrap" id="app">
@@ -271,116 +310,19 @@ body{font-family:var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0p
   </div>
 
   <div class="stage away" id="stage">
-    <svg class="bg island" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0e3"/><stop offset="1" stop-color="#e4f5ef"/></linearGradient>
-        <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#57b9c4"/><stop offset="1" stop-color="#2f8fa2"/></linearGradient>
-        <radialGradient id="sunG"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
-      </defs>
-      <rect width="1600" height="900" fill="url(#sky)"/>
-      <circle cx="1380" cy="150" r="150" fill="url(#sunG)"/>
-      <circle cx="1380" cy="150" r="62" fill="#fff1b8"/>
-      <g class="drift" opacity=".95"><g fill="#fff"><ellipse cx="220" cy="140" rx="90" ry="34"/><ellipse cx="270" cy="118" rx="56" ry="40"/><ellipse cx="180" cy="124" rx="40" ry="28"/></g></g>
-      <g class="drift" style="animation-duration:85s;animation-delay:-40s" opacity=".85"><g fill="#fff"><ellipse cx="600" cy="230" rx="70" ry="24"/><ellipse cx="640" cy="212" rx="40" ry="30"/></g></g>
-      <path d="M1010 472 Q1110 392 1220 430 Q1290 392 1360 472Z" fill="#7fb98a"/>
-      <path d="M1100 430 q4-40 -6-70" stroke="#8a6a4a" stroke-width="6" fill="none"/>
-      <path d="M1094 362 q-30-6 -44 8 M1094 362 q26-14 46 -2 M1094 362 q-8-24 -30-28 M1094 362 q14-22 34-20" stroke="#4e9a5c" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <rect y="470" width="1600" height="260" fill="url(#seaG)"/>
-      <g class="waves slow" stroke="#ffffff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round">
-        <path d="M0 512 q25-10 50 0 t50 0 M200 512 q25-10 50 0 t50 0 M480 512 q25-10 50 0 t50 0 M760 512 q25-10 50 0 t50 0 M1040 512 q25-10 50 0 t50 0 M1320 512 q25-10 50 0 t50 0 M1600 512 q25-10 50 0 t50 0 M1880 512 q25-10 50 0 t50 0"/>
-      </g>
-      <g class="waves" stroke="#ffffff" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round">
-        <path d="M60 586 q30-12 60 0 t60 0 M380 600 q30-12 60 0 t60 0 M700 586 q30-12 60 0 t60 0 M1020 600 q30-12 60 0 t60 0 M1340 586 q30-12 60 0 t60 0 M1660 600 q30-12 60 0 t60 0 M1980 586 q30-12 60 0 t60 0"/>
-        <path d="M200 650 q30-12 60 0 t60 0 M560 640 q30-12 60 0 t60 0 M900 654 q30-12 60 0 t60 0 M1240 640 q30-12 60 0 t60 0 M1600 650 q30-12 60 0 t60 0 M1960 640 q30-12 60 0 t60 0"/>
-      </g>
-      <path d="M0 700 Q400 668 800 698 T1600 692 V900 H0Z" fill="#e5c483"/>
-      <path class="foam" d="M0 700 Q400 668 800 698 T1600 692" stroke="#fff" stroke-width="10" stroke-opacity=".75" fill="none"/>
-      <path d="M0 740 Q500 708 900 742 T1600 732 V900 H0Z" fill="#f3dba6"/>
-      <g opacity=".9">
-        <path d="M1460 820 l9 18 20 3 -14 14 3 20 -18-9 -18 9 3-20 -14-14 20-3z" fill="#f08a6a"/>
-        <path d="M640 842 q14-18 28 0 z" fill="#f6c2b4"/><path d="M646 842 l8-14 M654 842 l0-16 M662 842 l-8-14" stroke="#e39f8e" stroke-width="2"/>
-        <circle cx="1240" cy="860" r="5" fill="#e3c08c"/><circle cx="900" cy="800" r="4" fill="#e3c08c"/><circle cx="1100" cy="790" r="3" fill="#e3c08c"/>
-      </g>
-      <g transform="translate(40 0)">
-        <path d="M150 760 C150 620 175 470 240 360" stroke="#9a6b45" stroke-width="30" fill="none" stroke-linecap="round"/>
-        <path d="M150 760 C150 620 175 470 240 360" stroke="#7d5536" stroke-width="30" stroke-dasharray="4 26" fill="none"/>
-        <g fill="#4f9d5b"><path d="M240 360 q-120-50 -200 30 q100-40 200-30z"/><path d="M240 360 q-60-110 -170-110 q110 30 170 110z"/><path d="M240 360 q40-120 160-120 q-100 40-160 120z"/><path d="M240 360 q140-30 210 60 q-110-60-210-60z"/><path d="M240 360 q60 30 90 130 q-50-80-90-130z" fill="#3f8a4c"/></g>
-        <circle cx="232" cy="378" r="14" fill="#8a5a3b"/><circle cx="254" cy="384" r="13" fill="#7d5536"/>
-      </g>
-    </svg>
-    <svg class="bg forest" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d89a"/><stop offset=".55" stop-color="#dff0c6"/><stop offset="1" stop-color="#f4f6d6"/></linearGradient>
-        <linearGradient id="fray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0" stop-opacity=".75"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></linearGradient>
-        <linearGradient id="fground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ccf6f"/><stop offset="1" stop-color="#76b357"/></linearGradient>
-      </defs>
-      <rect width="1600" height="900" fill="url(#fsky)"/>
-      <g fill="#b9dfa6"><ellipse cx="120" cy="430" rx="190" ry="150"/><ellipse cx="420" cy="400" rx="170" ry="160"/><ellipse cx="760" cy="430" rx="200" ry="150"/><ellipse cx="1080" cy="390" rx="190" ry="170"/><ellipse cx="1400" cy="420" rx="210" ry="160"/></g>
-      <g fill="#a3cf8b"><rect x="300" y="420" width="34" height="260"/><rect x="900" y="400" width="30" height="280"/><rect x="1240" y="420" width="34" height="260"/></g>
-      <g fill="#8cc27a"><ellipse cx="317" cy="400" rx="120" ry="110"/><ellipse cx="915" cy="380" rx="110" ry="120"/><ellipse cx="1257" cy="400" rx="130" ry="110"/></g>
-      <g class="rays"><path d="M520 0 H640 L860 680 H600Z" fill="url(#fray)"/><path d="M980 0 H1060 L1200 640 H1040Z" fill="url(#fray)" opacity=".8"/><path d="M200 0 H260 L380 600 H260Z" fill="url(#fray)" opacity=".6"/></g>
-      <path d="M0 640 Q300 600 640 628 T1220 616 T1600 630 V900 H0Z" fill="url(#fground)"/>
-      <path d="M690 900 C720 800 760 720 820 660 C850 632 900 626 940 630 C900 660 880 720 900 800 C910 850 950 880 990 900Z" fill="#ead6a2"/>
-      <g fill="#7a5236"><path d="M1480 120 C1470 360 1470 560 1440 700 H1560 C1530 560 1530 360 1520 120Z"/><path d="M60 140 C52 380 50 560 20 700 H120 C96 560 96 380 92 140Z"/></g>
-      <g fill="#4f9d5b"><ellipse cx="1500" cy="130" rx="200" ry="150"/><ellipse cx="1390" cy="60" rx="140" ry="110"/><ellipse cx="76" cy="120" rx="190" ry="140"/><ellipse cx="210" cy="40" rx="150" ry="100"/></g>
-      <g fill="#3f8a4a"><ellipse cx="1560" cy="210" rx="120" ry="90"/><ellipse cx="20" cy="200" rx="120" ry="90"/></g>
-      <g fill="#5cae5a"><path d="M1190 700 q-30 -70 10 -110 q-10 50 20 110z M1220 702 q10 -80 60 -96 q-30 50 -36 96z M1250 704 q40 -50 90 -40 q-50 20 -66 40z"/><path d="M470 706 q-30 -60 0 -100 q0 50 20 100z M496 706 q20 -70 70 -80 q-36 40 -44 80z"/></g>
-      <g><rect x="1080" y="676" width="16" height="34" rx="6" fill="#fff8ec"/><path d="M1060 680 C1060 650 1116 650 1116 680Z" fill="#e5463d"/><circle cx="1078" cy="668" r="5" fill="#fff8ec"/><circle cx="1098" cy="664" r="4" fill="#fff8ec"/>
-        <rect x="1130" y="690" width="10" height="22" rx="4" fill="#fff8ec"/><path d="M1118 694 C1118 674 1152 674 1152 694Z" fill="#e8604c"/><circle cx="1134" cy="686" r="3" fill="#fff8ec"/>
-        <rect x="560" y="694" width="12" height="24" rx="5" fill="#fff8ec"/><path d="M546 698 C546 676 586 676 586 698Z" fill="#f6a43c"/></g>
-      <g fill="#fff8ec"><circle cx="1330" cy="740" r="7"/><circle cx="1344" cy="736" r="7"/><circle cx="1337" cy="726" r="7"/></g><circle cx="1337" cy="736" r="5" fill="#ffd45c"/>
-      <g fill="#f6b8c6"><circle cx="420" cy="760" r="7"/><circle cx="432" cy="752" r="7"/><circle cx="426" cy="742" r="7"/></g><circle cx="426" cy="752" r="5" fill="#ffd45c"/>
-      <g class="flies" fill="#fff3a0"><circle cx="680" cy="420" r="5"/><circle cx="1120" cy="340" r="4"/><circle cx="1360" cy="500" r="5"/><circle cx="820" cy="300" r="3.5"/><circle cx="1000" cy="520" r="4"/></g>
-    </svg>
+    <img class="bg island" alt="" aria-hidden="true">
+    <img class="bg forest" alt="" aria-hidden="true">
 
     <div id="stickers" aria-label="모은 글자 스티커"></div>
     <div id="picker" aria-label="글자 고르기"></div>
 
-    <div class="char" id="cw" title="채원이"><svg viewBox="0 0 200 330" aria-label="채원이">
-      <g class="cw-body">
-        <path d="M44 100 C40 36 160 36 156 100 L160 178 C138 190 62 190 40 178 Z" fill="#3a2a25"/>
-        <rect x="78" y="258" width="15" height="44" rx="7" fill="#f5d3bd"/><rect x="107" y="258" width="15" height="44" rx="7" fill="#f5d3bd"/>
-        <path d="M71 298 h25 a4 4 0 0 1 4 4 v6 h-33 v-4 a6 6 0 0 1 4 -6z" fill="#8a5a3b"/><path d="M104 298 h25 a6 6 0 0 1 4 6 v4 h-33 v-6 a4 4 0 0 1 4 -4z" fill="#8a5a3b"/>
-        <path d="M64 172 C50 200 48 226 54 246" stroke="#f6ead3" stroke-width="17" stroke-linecap="round" fill="none"/><circle cx="54" cy="250" r="8.5" fill="#f5d3bd"/>
-        <path d="M70 158 L130 158 L157 266 Q100 280 43 266 Z" fill="#fbf1de"/>
-        <path d="M43 266 Q100 280 157 266 L155 257 Q100 271 45 257 Z" fill="#2b3a55"/>
-        <path d="M70 158 Q85 184 100 163 Q115 184 130 158 Z" fill="#2b3a55"/>
-        <g class="cw-wave" style="transform-origin:136px 170px">
-          <path d="M136 172 C154 152 162 132 160 112" stroke="#f6ead3" stroke-width="17" stroke-linecap="round" fill="none"/>
-          <path d="M152 140 l16 -6" stroke="#2b3a55" stroke-width="4"/>
-          <circle cx="160" cy="105" r="9" fill="#f5d3bd"/>
-        </g>
-        <rect x="92" y="142" width="16" height="20" fill="#f0c9b0"/>
-        <ellipse cx="100" cy="100" rx="54" ry="52" fill="#f7dcc8"/>
-        <path d="M46 100 C42 50 80 38 102 40 C130 40 160 58 154 102 C148 82 134 72 120 66 C112 80 96 84 84 74 C74 86 58 92 46 100Z" fill="#3a2a25"/>
-        <path d="M128 52 q14-6 20 4 q-12 8 -20 -4z" fill="#ffd45c"/>
-        <g class="cw-eyes"><ellipse cx="80" cy="108" rx="6.5" ry="8.5" fill="#2a1f1c"/><ellipse cx="120" cy="108" rx="6.5" ry="8.5" fill="#2a1f1c"/><circle cx="82.5" cy="104.5" r="2.4" fill="#fff"/><circle cx="122.5" cy="104.5" r="2.4" fill="#fff"/></g>
-        <circle cx="107.2" cy="110" r="1.45" fill="#6b4a40"/>
-        <ellipse cx="69" cy="124" rx="9" ry="5" fill="#f4a3a0" opacity=".6"/><ellipse cx="131" cy="124" rx="9" ry="5" fill="#f4a3a0" opacity=".6"/>
-        <path class="cw-mouth" d="M91 127 Q100 137 109 127" stroke="#8a3b32" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-        <g class="cw-happy"><path d="M72 110 q8 -10 16 0 M112 110 q8 -10 16 0" stroke="#2a1f1c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M89 125 Q100 142 111 125 Z" fill="#8a3b32"/><path d="M94 133 q6 5 12 0" fill="#e8807a"/></g>
-      </g>
-    </svg></div>
+    <div class="char" id="cw" title="채원이" role="img" aria-label="채원이"><div class="cw-body">
+      <img class="cw-base" alt=""><img class="cw-blink" alt=""><img class="cw-happy" alt=""><img class="cw-wave" alt="">
+    </div></div>
 
-    <div class="char" id="mc" title="뭉치"><svg viewBox="0 0 220 190" aria-label="뭉치">
-      <defs><linearGradient id="fleece" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2f7"/><stop offset=".35" stop-color="#f1e4ff"/><stop offset=".68" stop-color="#e0f8f1"/><stop offset="1" stop-color="#fff0dc"/></linearGradient></defs>
-      <g class="mc-inner"><g class="mc-hop">
-        <g fill="#e8dccb"><rect x="74" y="138" width="9" height="36" rx="4"/><rect x="96" y="142" width="9" height="34" rx="4"/><rect x="134" y="142" width="9" height="34" rx="4"/><rect x="156" y="138" width="9" height="36" rx="4"/></g>
-        <g fill="#4a3b38"><rect x="73" y="170" width="11" height="8" rx="3"/><rect x="95" y="170" width="11" height="8" rx="3"/><rect x="133" y="170" width="11" height="8" rx="3"/><rect x="155" y="170" width="11" height="8" rx="3"/></g>
-        <path d="M68 120 C60 90 84 62 118 60 C150 57 178 70 186 92 C200 96 202 112 190 118 C190 144 164 160 128 159 C94 160 72 146 68 120Z" fill="url(#fleece)" stroke="#e3d0ec" stroke-width="2.5"/>
-        <path d="M104 84 q10 -8 20 0 M140 80 q10 -8 20 0 M120 120 q10 -8 20 0" stroke="#e6d6f0" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>
-        <ellipse cx="58" cy="66" rx="25" ry="16" fill="url(#fleece)" stroke="#e3d0ec" stroke-width="2.5"/>
-        <path d="M34 66 q-16 -10 -18 4 q0 10 10 8 q5 -2 2 -6" stroke="#c9a274" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <path d="M82 66 q16 -10 18 4 q0 10 -10 8 q-5 -2 -2 -6" stroke="#c9a274" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <ellipse cx="22" cy="90" rx="15" ry="7" transform="rotate(-25 22 90)" fill="#fbefdc"/><ellipse cx="22" cy="90" rx="9" ry="3.6" transform="rotate(-25 22 90)" fill="#f6b8c6"/>
-        <ellipse cx="96" cy="90" rx="15" ry="7" transform="rotate(25 96 90)" fill="#fbefdc"/><ellipse cx="96" cy="90" rx="9" ry="3.6" transform="rotate(25 96 90)" fill="#f6b8c6"/>
-        <ellipse cx="59" cy="98" rx="29" ry="31" fill="#fbefdc"/>
-        <g class="mc-eyes"><ellipse cx="48" cy="96" rx="5" ry="6.5" fill="#2a1f1c"/><ellipse cx="70" cy="96" rx="5" ry="6.5" fill="#2a1f1c"/><circle cx="50" cy="93.5" r="1.8" fill="#fff"/><circle cx="72" cy="93.5" r="1.8" fill="#fff"/></g>
-        <ellipse cx="40" cy="110" rx="6" ry="3.5" fill="#f4a3a0" opacity=".6"/><ellipse cx="78" cy="110" rx="6" ry="3.5" fill="#f4a3a0" opacity=".6"/>
-        <path class="mc-mouth" d="M54 112 q5 4 10 0" stroke="#8a5a50" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <g class="mc-happy"><path d="M42 97 q6 -8 12 0 M64 97 q6 -8 12 0" stroke="#2a1f1c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M52 109 Q59 120 66 109 Z" fill="#c45e62"/></g>
-      </g></g>
-    </svg></div>
+    <div class="char" id="tin" title="틴" role="img" aria-label="틴"><div class="tin-body">
+      <img class="tin-base" alt=""><img class="tin-over" alt=""><i class="tin-lamp"></i>
+    </div></div>
 
     <div id="letter" role="button" tabindex="0" aria-label="글자 소리 다시 듣기"><div class="ring"></div><span class="glyph"><span class="up">A</span><span class="lo">a</span></span><span class="hint"></span></div>
     <div id="cards"></div>
@@ -395,7 +337,7 @@ body{font-family:var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0p
     <div id="end"><h2>참 잘했어요!</h2><div class="row" id="endRow"></div><button type="button" class="btn-big" id="again">처음부터 다시 보기</button></div>
 
     <div class="bubble" id="bcw"></div>
-    <div class="bubble" id="bmc"></div>
+    <div class="bubble" id="btin"></div>
     <div id="cap"></div>
     <canvas id="fx"></canvas>
     <button type="button" id="micSkip">이번 건 넘어가기</button>
@@ -410,6 +352,19 @@ body{font-family:var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0p
       <button type="button" id="playBig" aria-label="시작하기"><svg viewBox="0 0 20 20"><path d="M3 1.5 L18 10 L3 18.5Z" fill="#fff"/></svg></button>
       <div class="load" id="loadMsg">눌러서 시작해요</div>
       <button type="button" class="freeBig" id="freeBig">자유 모드로 눌러 보기</button>
+      <div class="tfoot">
+        <button type="button" class="again2" data-story="1">이야기 다시 보기</button>
+        <details><summary>부모 설정</summary><label>틴 복구 단계 <select id="tinLv" aria-label="틴 복구 단계"></select></label></details>
+      </div>
+    </div>
+
+    <div id="story" tabindex="-1" role="dialog" aria-label="이야기">
+      <div class="scut"><img class="sbg" alt=""><img class="stin" alt=""><i class="slamp"></i></div>
+      <div class="stext" aria-live="polite"></div>
+      <div class="sdots"></div>
+      <div class="snext">눌러서 다음 ▶</div>
+      <button type="button" class="sskip">건너뛰기</button>
+      <button type="button" class="btn-big sgo"></button>
     </div>
   </div>
 
@@ -419,6 +374,7 @@ body{font-family:var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0p
       <button type="button" class="ctl" id="restart"><svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 0 2-4.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M3 2v5h5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t">처음부터</span></button>
       <button type="button" class="ctl" id="music" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="M7 15V4l10-2v11" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="5" cy="15" r="2.5" fill="currentColor"/><circle cx="15" cy="13" r="2.5" fill="currentColor"/></svg><span class="t">배경음악</span></button>
       <button type="button" class="ctl" id="full"><svg viewBox="0 0 20 20"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" stroke="currentColor" stroke-width="2" fill="none"/></svg><span class="t">크게 보기</span></button>
+      <button type="button" class="ctl" data-story="1"><svg viewBox="0 0 20 20"><path d="M3 4h5a2 2 0 0 1 2 2v11a2 2 0 0 0-2-2H3zM17 4h-5a2 2 0 0 0-2 2v11a2 2 0 0 1 2-2h5z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg><span class="t">이야기 다시 보기</span></button>
       <button type="button" class="ctl" id="mic" aria-pressed="true"><svg viewBox="0 0 20 20"><rect x="7" y="2" width="6" height="10" rx="3" fill="currentColor"/><path d="M4 9a6 6 0 0 0 12 0M10 15v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="t">마이크</span></button>
       <div class="seg" role="group" aria-label="마이크 감도"><button type="button" data-s="low" aria-pressed="false">크게 말해야</button><button type="button" data-s="mid" aria-pressed="true">보통</button><button type="button" data-s="high" aria-pressed="false">작게 말해도</button></div>
     </div>
@@ -442,9 +398,10 @@ body{font-family:var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0p
 <script>
 const AUD = /*__AUDIO__*/{};
 const TIM = {"A": [1.29, 2.18, 3.09], "B": [1.34, 1.94, 2.53], "C": [1.26, 1.76, 2.21], "D": [1.59, 2.28, 2.98], "E": [1.32, 1.97, 2.59], "F": [1.42, 2.03, 2.69], "G": [1.28, 1.95, 2.65], "H": [1.37, 1.99, 2.61], "I": [0.97, 1.63, 2.24], "J": [1.52, 2.17, 2.9], "K": [1.15, 1.61, 2.02], "L": [1.34, 1.83, 2.35], "M": [1.28, 1.95, 2.53], "N": [1.36, 2.01, 2.6], "O": [1.48, 2.12, 2.76], "P": [1.31, 1.78, 2.26], "R": [1.56, 2.15, 2.76], "S": [1.25, 1.79, 2.37], "T": [1.54, 2.06, 2.58], "U": [1.0, 1.64, 2.32], "V": [1.35, 2.12, 2.71], "W": [1.5, 2.23, 2.99], "X": [1.78, 2.6, 3.17], "Z": [1.47, 2.2, 2.92], "Q": [1.36, 2.23, 3.04], "Y": [1.27, 2.07, 2.86]};
-const TIM2 = {"s6_1": [["A", -0.2, 0.26], ["cat", 0.26, 0.6], ["sat", 0.6, 0.94], ["on", 0.94, 1.18], ["a", 1.18, 1.3], ["mat.", 1.3, 1.56]], "s6_2": [["The", -0.2, 0.18], ["man", 0.18, 0.54], ["has", 0.54, 0.84], ["a", 0.84, 1.02], ["fan.", 1.02, 1.34]], "s6_3": [["I", -0.2, 0.14], ["see", 0.14, 0.36], ["a", 0.36, 0.56], ["rat", 0.56, 0.88], ["in", 0.88, 1.28], ["a", 1.28, 1.4], ["van.", 1.4, 1.78]], "s6_4": [["Moon", -0.2, 0.26], ["Chi", 0.26, 0.64], ["naps", 0.64, 1.36], ["on", 1.36, 1.66], ["a", 1.66, 1.76], ["mat.", 1.76, 2.06]], "s7_1": [["A", -0.2, 0.18], ["pig", 0.18, 0.54], ["is", 0.54, 0.9], ["big.", 0.9, 1.28]], "s7_2": [["The", -0.2, 0.16], ["pig", 0.16, 0.52], ["can", 0.52, 0.94], ["dig.", 0.94, 1.32]], "s7_3": [["I", -0.2, 0.26], ["see", 0.26, 0.54], ["a", 0.54, 0.72], ["fin.", 0.72, 1.0]], "s7_4": [["Sit", -0.2, 0.34], ["pig", 0.34, 0.74], ["sit", 0.74, 1.26]], "s8_1": [["The", -0.2, 0.16], ["dog", 0.16, 0.56], ["can", 0.56, 0.86], ["hop.", 0.86, 1.24]], "s8_2": [["A", -0.2, 0.18], ["pot", 0.18, 0.5], ["is", 0.5, 0.8], ["hot.", 0.8, 1.16]], "s8_3": [["I", -0.2, 0.16], ["see", 0.16, 0.4], ["a", 0.4, 0.6], ["log", 0.6, 0.96], ["in", 0.96, 1.24], ["the", 1.24, 1.38], ["fog.", 1.38, 1.7]], "s8_4": [["mop", -0.2, 0.38], ["mop", 0.38, 0.8], ["mop", 0.8, 1.4]], "s9_1": [["A", -0.2, 0.16], ["bug", 0.16, 0.6], ["is", 0.6, 0.98], ["on", 0.98, 1.38], ["a", 1.38, 1.68], ["rug.", 1.68, 2.06]], "s9_2": [["I", -0.2, 0.2], ["can", 0.2, 0.46], ["run", 0.46, 0.8], ["in", 0.8, 1.12], ["the", 1.12, 1.3], ["sun.", 1.3, 1.6]], "s9_3": [["I", -0.2, 0.24], ["hug", 0.24, 0.64], ["a", 0.64, 1.06], ["bug.", 1.06, 1.34]], "s9_4": [["A", -0.2, 0.56], ["nut", 0.56, 0.9], ["is", 0.9, 1.26], ["in", 1.26, 1.66], ["the", 1.66, 2.02], ["hut.", 2.02, 2.26]], "s10_1": [["The", -0.2, 0.22], ["hen", 0.22, 0.5], ["is", 0.5, 0.78], ["wet.", 0.78, 1.08]], "s10_2": [["I", -0.2, 0.22], ["see", 0.22, 0.5], ["ten", 0.5, 0.84], ["men.", 0.84, 1.12]], "s10_3": [["A", -0.2, 0.64], ["pet", 0.64, 0.92], ["is", 0.92, 1.28], ["on", 1.28, 1.52], ["the", 1.52, 1.7], ["bed.", 1.7, 1.98]], "s10_4": [["The", -0.2, 0.14], ["net", 0.14, 0.48], ["is", 0.48, 0.86], ["red.", 0.86, 1.2]], "s11_1": [["Chaewon", -0.2, 0.54], ["has", 0.54, 0.84], ["a", 0.84, 1.04], ["red", 1.04, 1.22], ["cap.", 1.22, 1.62]], "s11_2": [["Munchi", -0.2, 0.6], ["has", 0.6, 0.9], ["a", 0.9, 1.1], ["big", 1.1, 1.34], ["bag.", 1.34, 1.8]], "s11_3": [["They", -0.2, 0.16], ["see", 0.16, 0.38], ["a", 0.38, 0.56], ["bug", 0.56, 0.8], ["on", 0.8, 1.12], ["a", 1.12, 1.26], ["log.", 1.26, 1.58]], "s11_4": [["The", -0.2, 0.16], ["bug", 0.16, 0.5], ["can", 0.5, 0.84], ["hop.", 0.84, 1.16]], "s11_5": [["Munchi", -0.2, 0.54], ["runs", 0.54, 0.86], ["to", 0.86, 1.14], ["the", 1.14, 1.26], ["bug.", 1.26, 1.5]], "s11_6": [["Chaewon", -0.2, 0.56], ["and", 0.56, 0.78], ["Moonchi", 0.78, 1.3], ["have", 1.3, 1.66], ["fun!", 1.66, 2.0]]};
+const TIM2 = {"s6_1": [["A", -0.2, 0.26], ["cat", 0.26, 0.6], ["sat", 0.6, 0.94], ["on", 0.94, 1.18], ["a", 1.18, 1.3], ["mat.", 1.3, 1.56]], "s6_2": [["The", -0.2, 0.18], ["man", 0.18, 0.54], ["has", 0.54, 0.84], ["a", 0.84, 1.02], ["fan.", 1.02, 1.34]], "s6_3": [["I", -0.2, 0.14], ["see", 0.14, 0.36], ["a", 0.36, 0.56], ["rat", 0.56, 0.88], ["in", 0.88, 1.28], ["a", 1.28, 1.4], ["van.", 1.4, 1.78]], "s6_4": [["Tin", 0.0, 0.3], ["naps", 0.3, 1.02], ["on", 1.02, 1.44], ["a", 1.44, 1.54], ["mat.", 1.54, 1.82]], "s7_1": [["A", -0.2, 0.18], ["pig", 0.18, 0.54], ["is", 0.54, 0.9], ["big.", 0.9, 1.28]], "s7_2": [["The", -0.2, 0.16], ["pig", 0.16, 0.52], ["can", 0.52, 0.94], ["dig.", 0.94, 1.32]], "s7_3": [["I", -0.2, 0.26], ["see", 0.26, 0.54], ["a", 0.54, 0.72], ["fin.", 0.72, 1.0]], "s7_4": [["Sit", -0.2, 0.34], ["pig", 0.34, 0.74], ["sit", 0.74, 1.26]], "s8_1": [["The", -0.2, 0.16], ["dog", 0.16, 0.56], ["can", 0.56, 0.86], ["hop.", 0.86, 1.24]], "s8_2": [["A", -0.2, 0.18], ["pot", 0.18, 0.5], ["is", 0.5, 0.8], ["hot.", 0.8, 1.16]], "s8_3": [["I", -0.2, 0.16], ["see", 0.16, 0.4], ["a", 0.4, 0.6], ["log", 0.6, 0.96], ["in", 0.96, 1.24], ["the", 1.24, 1.38], ["fog.", 1.38, 1.7]], "s8_4": [["mop", -0.2, 0.38], ["mop", 0.38, 0.8], ["mop", 0.8, 1.4]], "s9_1": [["A", -0.2, 0.16], ["bug", 0.16, 0.6], ["is", 0.6, 0.98], ["on", 0.98, 1.38], ["a", 1.38, 1.68], ["rug.", 1.68, 2.06]], "s9_2": [["I", -0.2, 0.2], ["can", 0.2, 0.46], ["run", 0.46, 0.8], ["in", 0.8, 1.12], ["the", 1.12, 1.3], ["sun.", 1.3, 1.6]], "s9_3": [["I", -0.2, 0.24], ["hug", 0.24, 0.64], ["a", 0.64, 1.06], ["bug.", 1.06, 1.34]], "s9_4": [["A", -0.2, 0.56], ["nut", 0.56, 0.9], ["is", 0.9, 1.26], ["in", 1.26, 1.66], ["the", 1.66, 2.02], ["hut.", 2.02, 2.26]], "s10_1": [["The", -0.2, 0.22], ["hen", 0.22, 0.5], ["is", 0.5, 0.78], ["wet.", 0.78, 1.08]], "s10_2": [["I", -0.2, 0.22], ["see", 0.22, 0.5], ["ten", 0.5, 0.84], ["men.", 0.84, 1.12]], "s10_3": [["A", -0.2, 0.64], ["pet", 0.64, 0.92], ["is", 0.92, 1.28], ["on", 1.28, 1.52], ["the", 1.52, 1.7], ["bed.", 1.7, 1.98]], "s10_4": [["The", -0.2, 0.14], ["net", 0.14, 0.48], ["is", 0.48, 0.86], ["red.", 0.86, 1.2]], "s11_1": [["Chaewon", -0.2, 0.54], ["has", 0.54, 0.84], ["a", 0.84, 1.04], ["red", 1.04, 1.22], ["cap.", 1.22, 1.62]], "s11_2": [["Tin", 0.0, 0.36], ["has", 0.36, 0.78], ["a", 0.78, 1.08], ["big", 1.08, 1.36], ["map.", 1.36, 1.94]], "s11_3": [["They", -0.2, 0.16], ["see", 0.16, 0.38], ["a", 0.38, 0.56], ["bug", 0.56, 0.8], ["on", 0.8, 1.12], ["a", 1.12, 1.26], ["log.", 1.26, 1.58]], "s11_4": [["The", -0.2, 0.16], ["bug", 0.16, 0.5], ["can", 0.5, 0.84], ["hop.", 0.84, 1.16]], "s11_5": [["Tin", 0.0, 0.32], ["can", 0.32, 0.64], ["run", 0.64, 0.98], ["to", 0.98, 1.3], ["the", 1.3, 1.44], ["bug.", 1.44, 1.72]], "s11_6": [["Chaewon", 0.0, 0.64], ["and", 0.64, 0.88], ["Tin", 0.88, 1.24], ["sit", 1.24, 1.86], ["in", 1.86, 2.28], ["the", 2.28, 2.42], ["sun.", 2.42, 2.7]]};
+const IMG = {"bg_forest":"img/bg_forest.webp","bg_sea":"img/bg_sea.webp","bridge":"img/bridge.webp","cw_base":"img/cw_base.webp","cw_blink":"img/cw_blink.webp","cw_happy":"img/cw_happy.webp","cw_wave":"img/cw_wave.webp","fin_1":"img/fin_1.webp","fin_2":"img/fin_2.webp","fin_3":"img/fin_3.webp","pro_1":"img/pro_1.webp","pro_2":"img/pro_2.webp","pro_3":"img/pro_3.webp","pro_4":"img/pro_4.webp","tin_R0":"img/tin_R0.webp","tin_R1":"img/tin_R1.webp","tin_R2":"img/tin_R2.webp","tin_R3":"img/tin_R3.webp","tin_R4":"img/tin_R4.webp","tin_R6":"img/tin_R6.webp","tin_R7":"img/tin_R7.webp"};
 /* on the website the sounds come as one file per episode (aud/e0.json …); the offline phonics.html has them all inside */
-const SPLIT = true, BUILD = 'c50e17d6bb', COMMON = ["bgm", "blend_go", "blend_intro", "bye", "intro", "make_it", "p_awesome", "p_gotit", "p_great", "p_nice", "p_perfect", "p_super", "p_welldone", "r_almost", "r_notquite", "r_try", "read_it", "real_q", "review", "sfx_baa", "sfx_chime", "sfx_pop", "sfx_right", "sfx_whoosh", "sfx_wrong", "story_go", "try", "which", "you_read"];
+const SPLIT = true, BUILD = '41bf729a09', COMMON = ["bgm", "blend_go", "blend_intro", "bye", "intro", "make_it", "p_awesome", "p_gotit", "p_great", "p_nice", "p_perfect", "p_super", "p_welldone", "r_almost", "r_notquite", "r_try", "read_it", "real_q", "review", "sfx_baa", "sfx_beep", "sfx_chime", "sfx_pop", "sfx_right", "sfx_whoosh", "sfx_wrong", "story_go", "tin_hi", "tin_walk", "try", "which", "you_read"];
 
 /* ---------- content ---------- */
 /*CONTENT{*/
@@ -486,12 +443,88 @@ const lv = () => ep >= 5 ? 2 : 1;
 const SOUND = {fox:'X', box:'X', ox:'X', six:'X', taxi:'X'}, SHOW = {yoyo:'yo-yo'};
 const soundOf = w => SOUND[w] || w[0].toUpperCase();
 /*}CONTENT*/
+/* 틴 복구 상태 로직 (DOM 없음) */
+const TIN_AGAIN = '틴이 또 와 줘서<br>기쁘대!';
+const TIN_LINES = [
+  null,
+  {ko: '채원아…?<br>목소리가 들렸어, 반짝.', en: 'tin_hi'},
+  {ko: '고개를 들었어!<br>바닷바람이 시원해.', en: null},
+  {ko: '팔이 움직여!<br>삐빅, 삐빅!', en: null},
+  {ko: '이제 손도 흔들 수 있어.', en: 'robot'},
+  {ko: '걸을 수 있어!<br>채원아, 손 잡아 줄래?', en: 'tin_walk'},
+  {ko: '생각났어! 옛날엔<br>배들한테 불을 비췄어.', en: null},
+  {ko: '할아버지가 날<br>"틴"이라고 불렀어. 깡통이래!', en: null},
+  {ko: '할아버지 곁에<br>귀가 긴 강아지가 있었어.', en: null},
+  {ko: '오두막에 너트가 있었어!<br>눈 유리도 찾았어.', en: null},
+  {ko: '빨강 하양 줄무늬…<br>할아버지 책갈피야!', en: null},
+  {ko: '', en: null}
+];
+function tinLoad(store) {
+  const blank = {level: 0, done: [], seen: false};
+  try {
+    let level = parseInt(store.getItem('tinLevel'), 10);
+    if (!isFinite(level)) level = 0;
+    level = Math.max(0, Math.min(11, level));
+    let done = [];
+    try {
+      const arr = JSON.parse(store.getItem('tinDone'));
+      if (Array.isArray(arr)) {
+        done = arr.filter(function (n, i) {
+          return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 10 && arr.indexOf(n) === i;
+        });
+      }
+    } catch (e) { done = []; }
+    return {level: level, done: done, seen: store.getItem('tinSeen') === '1'};
+  } catch (e) {
+    return blank;
+  }
+}
+function tinSave(store, st) {
+  try {
+    store.setItem('tinLevel', String(st.level));
+    store.setItem('tinDone', JSON.stringify(st.done));
+    if (st.seen) store.setItem('tinSeen', '1');
+  } catch (e) { /* 저장 오류는 무시 */ }
+}
+function tinFinish(st, ep, fullRun) {
+  if (fullRun && st.done.indexOf(ep) < 0) {
+    return {
+      st: {level: Math.min(11, st.level + 1), done: st.done.concat([ep]), seen: st.seen},
+      gained: true
+    };
+  }
+  return {st: {level: st.level, done: st.done.slice(), seen: st.seen}, gained: false};
+}
+function tinPose(level) {
+  const o = {base: 'R0', overlay: null, overlayOpacity: 0, lamp: level >= 1, eyesOpen: level === 11};
+  if (level <= 1) o.base = 'R0';
+  else if (level === 2) o.base = 'R1';
+  else if (level === 3) o.base = 'R2';
+  else if (level === 4) o.base = 'R3';
+  else if (level <= 9) { o.base = 'R4'; o.overlay = 'R6'; o.overlayOpacity = (level - 5) * 0.2; }
+  else if (level === 10) o.base = 'R6';
+  else o.base = 'R7';
+  return o;
+}
+function tinLine(level, ep) {
+  if (level === 9 && ep !== 8) return {ko: '오두막에 거의 다 왔어!<br>반짝.', en: null};
+  const l = TIN_LINES[level];
+  return l ? {ko: l.ko, en: l.en} : {ko: '', en: null};
+}
+function speakerFor(level) { return level >= 1 ? 'tin' : 'cw'; }
+function needsCart(level, ep) { return ep >= 5 && level < 5; }
+function prologueKind(st, ep) {
+  if (!st.seen) return 'long';
+  return ep === 0 ? 'short' : null;
+}
+
+let TIN = (() => { try { return tinLoad(localStorage); } catch(e){ return tinLoad(null); } })();
 /*CONTENT{*/
 /* stage 2 (6~11화): blend short-vowel words in the forest. ep 5..10 = 6화..11화 */
 const B2 = [
   {v:'A', fams:[['at',['cat','hat','bat','mat','rat']], ['an',['can','fan','man','pan','van']], ['ap',['cap','map','nap','tap']]],
    fake:[['cat','zat'], ['fan','gan'], ['map','vap']],
-   story:['A cat sat on a mat.', 'The man has a fan.', 'I see a rat in a van.', 'Moongchi naps on a mat.']},
+   story:['A cat sat on a mat.', 'The man has a fan.', 'I see a rat in a van.', 'Tin naps on a mat.']},
   {v:'I', fams:[['ig',['pig','big','dig','wig']], ['it',['sit','hit','kit']], ['in',['pin','fin','win','bin']]],
    fake:[['pig','tig'], ['pin','lin'], ['sit','vit']],
    story:['A pig is big.', 'The pig can dig.', 'I see a fin.', 'Sit, pig, sit!']},
@@ -506,7 +539,7 @@ const B2 = [
    story:['The hen is wet.', 'I see ten men.', 'A pet is on the bed.', 'The net is red.']},
   {v:null, fams:[],
    fake:[['hop','zop'], ['bun','yun'], ['big','kig']],
-   story:['Chaewon has a red cap.', 'Moongchi has a big bag.', 'They see a bug on a log.', 'The bug can hop.', 'Moongchi runs to the bug.', 'Chaewon and Moongchi have fun!']}
+   story:['Chaewon has a red cap.', 'Tin has a big map.', 'They see a bug on a log.', 'The bug can hop.', 'Tin can run to the bug.', 'Chaewon and Tin sit in the sun.']}
 ];
 /* 11화 mixes every short-vowel word from 6~10화 */
 const wordsOf = b => b.v ? b.fams.flatMap(f => f[1]) : B2.slice(0, 5).flatMap(x => x.fams.flatMap(f => f[1]));
@@ -516,7 +549,7 @@ function clipsFor(e){
   if (e < 5) return [...EPS[e]].flatMap(k => [k, L[k].ph, ...L[k].words.flatMap(w => [w, 'ch_' + w])]);
   const b = B2[e - 5], ws = wordsOf(b);
   const ph = [...new Set(ws.join(''))].map(c => L[c.toUpperCase()].ph);
-  return [...new Set([...ws, ...ph, ...b.fams.map(f => 'rm_' + f[0]), ...b.fake.map(f => 'fk_' + f[1]), ...storyIds(e), ...(b.v ? [b.v] : [])])];
+  return [...new Set([...ws, ...ph, ...b.fams.map(f => 'rm_' + f[0]), ...b.fake.map(f => 'fk_' + f[1]), ...storyIds(e), ...(b.v ? [b.v] : []), ...(e === 10 ? ['tin_see', 'tin_thanks'] : [])])];
 }
 /*}CONTENT*/
 
@@ -941,7 +974,7 @@ function listenOnce(match, maxSec = 6, quietMs = 900){
   const t = token, ep = pauseEpoch;
   return new Promise((res, rej) => {
     let rec = null, over = false, heard = false, ok = false, voiced = 0, lastVoice = 0, floor = 0, nFloor = 0;
-    const said = [], t0 = performance.now(), fill = () => $('bcw').querySelector('.lvl i');
+    const said = [], t0 = performance.now(), fill = () => $(backWho() === 'tin' ? 'btin' : 'bcw').querySelector('.lvl i');
     let last = t0;
     const stop = () => { over = true; if (rec){ const r = rec; rec = null; try{ r.abort() }catch(e){} } stage.classList.remove('listening'); if (ctx && ctx.state !== 'running') ctx.resume().catch(()=>{}); };
     const end = r => { if (over) return; stop(); res(r); };
@@ -993,41 +1026,186 @@ async function sayBack(name, el, match){
   let tries = 0, silent = 0;
   for (;;){
     await ensureMic();
-    if (!micReady()){ showMicState(); bubble('cw', '따라 말해 봐!', 1.8); await wait(2); return; }
-    bubble('cw', (silent ? '조금 더 크게!' : tries ? '한 번 더!' : '따라 말해 봐!') + `<div class="meter">${MIC_SVG}<span class="lvl"><i></i></span></div>`);
+    if (!micReady()){ showMicState(); backBubble('따라 말해 봐!', '', 1.8); await wait(2); return; }
+    backBubble(silent ? '조금 더 크게!' : tries ? '한 번 더!' : '따라 말해 봐!', `<div class="meter">${MIC_SVG}<span class="lvl"><i></i></span></div>`);
     gM.gain.setTargetAtTime(0, ctx.currentTime, .05);       // music off so the mic only hears her
     const r = await listenOnce(match, long ? 9 : 6, long ? 1600 : 900);
     duck(true);
     if (r.paused){ await wait(.05); await say(name, .1); continue; }
     const heardTxt = r.said.length ? ` · 들린 말: <b>${r.said[r.said.length - 1].trim().replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}</b>` : '';
-    if (r.skipped){ micInfo('넘어감'); bubble('cw'); return; }
+    if (r.skipped){ micInfo('넘어감'); backBubble(); return; }
     if (!r.heard){
       silent++; micInfo('소리가 안 들렸어요 · 감도를 "작게 말해도"로 바꿔 보세요');
-      bubble('cw', '잘 안 들려~'); await wait(.6); await say(name, .2); continue;
+      backBubble('잘 안 들려~'); await wait(.6); await say(name, .2); continue;
     }
     if (!isWord || r.match || !MIC.srOk){
-      if (isWord && r.match){ el.insertAdjacentHTML('beforeend', STAR); sfx('sfx_right'); hop(); bubble('cw', '맞았어!'); await say(fresh(PRAISE), .2); }
-      else { sfx('sfx_pop'); hop(); bubble('cw', '좋아!'); await wait(.6); }
+      if (isWord && r.match){ el.insertAdjacentHTML('beforeend', STAR); sfx('sfx_right'); tinBeat(); backBubble('맞았어!'); await say(fresh(PRAISE), .2); }
+      else { sfx('sfx_pop'); tinBeat(); backBubble('좋아!'); await wait(.6); }
       micInfo((r.match ? '알아들었어요 ⭐' : '소리 들림') + heardTxt);
-      bubble('cw'); return;
+      backBubble(); return;
     }
     tries++;
     micInfo(`${tries}번째 · 아직 못 알아들었어요${heardTxt}`);
-    if (tries >= 2){ sfx('sfx_pop'); hop(); bubble('cw', '잘했어!'); await say(fresh(PRAISE), .2); bubble('cw'); return; }
-    bubble('cw', '다시 해 볼까?'); await say(fresh(RETRY), .2); await say(name, .1);
+    if (tries >= 2){ sfx('sfx_pop'); tinBeat(); backBubble('잘했어!'); await say(fresh(PRAISE), .2); backBubble(); return; }
+    backBubble('다시 해 볼까?'); await say(fresh(RETRY), .2); await say(name, .1);
   }
 }
 function anim(el, cls){ if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 function caption(html){ if (html){ cap.innerHTML = html; cap.classList.add('on'); } else cap.classList.remove('on'); }
 function bubble(who, html, dots = 0){
-  const b = $(who === 'mc' ? 'bmc' : 'bcw');
+  const b = $(who === 'tin' ? 'btin' : 'bcw');
   if (!html){ b.classList.remove('on'); return; }
   b.innerHTML = html + (dots ? `<div class="dots" style="--d:${dots}s"><i></i><i></i><i></i></div>` : '');
   b.classList.add('on');
   if (dots) requestAnimationFrame(() => b.querySelector('.dots').classList.add('run'));
 }
-const hop = () => anim(document.querySelector('.mc-hop'), 'hop');
-const waveHand = () => anim($('cw'), 'waving');
+/* frame swaps are animations on a class, so the class is taken off again when they finish (or blinking would stay stopped) */
+const classT = {};
+function animFor(el, cls, ms){ anim(el, cls); const k = el.id + cls; clearTimeout(classT[k]); classT[k] = setTimeout(() => el.classList.remove(cls), ms); }
+const waveHand = () => animFor($('cw'), 'waving', 1850);
+/* painted sprites: --w = source width, so one --k scale keeps every character in proportion */
+function setSprite(img, key, done){
+  const src = IMG[key];
+  if (!src){ img.removeAttribute('src'); return; }
+  const fit = () => { if (!img.naturalWidth) return; img.style.setProperty('--w', img.naturalWidth); done && done(img); };
+  img.onload = fit;
+  if (img.getAttribute('src') !== src) img.src = src;
+  if (img.complete) fit();
+}
+/* lamp spot in each Tin pose, as a fraction of the sprite (x from left, y from top) */
+const TIN_LAMP = {R0:[.67,.105], R1:[.516,.074], R2:[.452,.082], R3:[.549,.091], R4:[.556,.074], R6:[.555,.063], R7:[.68,.09]};
+function paintTin(level){
+  const pose = tinPose(level), el = $('tin'), base = el.querySelector('.tin-base'), over = el.querySelector('.tin-over'), lamp = el.querySelector('.tin-lamp');
+  setSprite(base, 'tin_' + pose.base, img => {
+    const f = TIN_LAMP[pose.base] || [.5, .08];
+    lamp.style.setProperty('--lx', ((f[0] - .5) * img.naturalWidth).toFixed(1));
+    lamp.style.setProperty('--lb', ((1 - f[1]) * img.naturalHeight).toFixed(1));
+    stage.style.setProperty('--tinh', img.naturalHeight);
+  });
+  if (pose.overlay){ setSprite(over, 'tin_' + pose.overlay); over.style.opacity = pose.overlayOpacity; }
+  else { over.removeAttribute('src'); over.style.opacity = 0; }
+  el.classList.toggle('lit', !!pose.lamp);
+}
+const tinBeat = () => { $('tin').classList.remove('tap'); animFor($('tin'), 'beat', 650); };   // lamp flash + a little wobble
+function saveTin(){ try { tinSave(localStorage, TIN); } catch(e){} const sel = $('tinLv'); if (sel) sel.value = TIN.level; }   // reaching localStorage itself can throw (Safari private mode)
+/* the speaker of "say it back": Chaewon while Tin sleeps (1화), Tin once he is awake */
+const SB_TIN = {'따라 말해 봐!':'따라 해 봐, 반짝!', '맞았어!':'들렸어, 삐빅!', '좋아!':'들렸어, 삐빅!'};
+const backWho = () => speakerFor(TIN.level);
+function backBubble(txt, extra = '', dots = 0){
+  const who = backWho();
+  if (!txt) return bubble(who);
+  bubble(who, (who === 'tin' ? SB_TIN[txt] || txt : txt) + extra, dots);
+}
+
+/* ---------- story cuts: prologue (A-3), bridge (A-5), finale (A-6). Korean text only, tap for the next cut ---------- */
+const sText = t => t.split('<br>').map(p => `<p>${p.split(' / ').join('<br>')}</p>`).join('');
+const PROLOGUE = [
+  {img:'pro_1', text:'바닷가 끝에 / 불 꺼진 등대가 있었어.<br>등대를 지키는 / 로봇, 틴이 살았지.'},
+  {img:'pro_2', text:'할아버지가 떠난 뒤로 / 틴은 혼자였어.<br>몸은 오래돼서 / 삐걱삐걱.'},
+  {img:'pro_3', text:'어느 여름, / 채원이가 놀러 왔어.<br>둘은 날마다 / 소리 놀이를 했지.'},
+  {img:'pro_4', text:'틴의 기억 상자는 / 아주 작았어.<br>채원이 기억이 / 제일 좋아서,<br>옛 기억부터 / 살짝 내보냈어.'},
+  {r0:true, text:'걷는 법도, 보는 법도 / 조금씩 잊었어.<br>그리고 불이 꺼졌어. / 깊은 잠이 들었지.'},
+  {r0:true, blink:true, text:'그런데… 깜빡!<br>채원아, 네 목소리가 / 들리면 깨어날 거야.'}
+];
+const BRIDGE = [{img:'bridge', text:'할아버지의 숲속 오두막에 / 내 눈 유리가 있대.<br>아직 앞은 안 보이지만 / 손 잡으면 갈 수 있어.'}];
+const FINALE = [
+  {img:'fin_1', text:'보여! 채원이 안경이 / 이렇게 동그랬구나.', say:'tin_see'},
+  {img:'fin_2', text:'등대에 다시 / 불이 켜졌어!<br>이제 틴은 / 다 기억해.'},
+  {img:'fin_3', text:'할아버지는 지금 / 먼 이야기 속에 있대.<br>언젠가 같이 찾자, 반짝.', say:'tin_thanks'}
+];
+const storyEl = $('story');
+let storyEnd = null, storyStep = null;
+/* shows the cuts one by one; resolves true when the child closed it (last cut, skip, button) and
+   false when the lesson moved on or resumed under it (closeStory) */
+function showCuts(cuts, goLabel){
+  closeStory();
+  const scut = storyEl.querySelector('.scut'), bg = storyEl.querySelector('.sbg'), tn = storyEl.querySelector('.stin'), lamp = storyEl.querySelector('.slamp');
+  const go = storyEl.querySelector('.sgo'), dots = storyEl.querySelector('.sdots');
+  go.textContent = goLabel || ''; go.classList.toggle('has', !!goLabel);
+  dots.innerHTML = cuts.length > 1 ? cuts.map(() => '<i></i>').join('') : '';
+  let i = -1, lockUntil = 0, lockT = null;
+  return new Promise(res => {
+    storyEnd = byUser => { storyEnd = storyStep = null; clearTimeout(lockT); storyEl.classList.remove('on', 'last', 'wait'); if (ctx) stopLesson(); res(!!byUser); };
+    storyStep = () => {
+      if (performance.now() < lockUntil) return;   // a cut's voice line plays to the end; 건너뛰기 still works
+      if (i === cuts.length - 1){ if (!goLabel) storyEnd(true); return; }   // with a button, only the button ends it
+      const c = cuts[++i];
+      if (ctx) stopLesson();
+      bg.src = c.r0 ? IMG.bg_sea || '' : IMG[c.img] || '';
+      scut.className = 'scut' + (c.r0 ? ' r0' : '') + (c.blink ? ' blink' : '');
+      if (c.r0) setSprite(tn, 'tin_R0', img => {
+        const f = TIN_LAMP.R0;
+        lamp.style.left = `calc(40% + ${((f[0] - .5) * img.naturalWidth * .1).toFixed(2)}cqw)`;
+        lamp.style.bottom = `calc(6% + ${((1 - f[1]) * img.naturalHeight * .1).toFixed(2)}cqw)`;
+      });
+      storyEl.querySelector('.stext').innerHTML = sText(c.text);
+      [...dots.children].forEach((d, j) => d.classList.toggle('cur', j === i));
+      storyEl.classList.toggle('last', i === cuts.length - 1);
+      clearTimeout(lockT); storyEl.classList.remove('wait');
+      if (c.say && ctx && BUF[c.say]){
+        const ms = playLesson(c.say) * 1000 + 200;
+        lockUntil = performance.now() + ms; storyEl.classList.add('wait');
+        lockT = setTimeout(() => storyEl.classList.remove('wait'), ms);
+      }
+    };
+    storyEl.classList.add('on'); storyStep();
+    try { storyEl.focus({preventScroll:true}); } catch(e){}
+  });
+}
+function closeStory(byUser){ if (storyEnd) storyEnd(byUser); }
+/* taps on the cover never reach the lesson (no tap-to-pause behind it) */
+storyEl.addEventListener('click', e => {
+  e.stopPropagation();
+  if (e.target.closest('.sskip') || e.target.closest('.sgo')) return closeStory(true);
+  if (storyStep) storyStep();
+});
+storyEl.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); return closeStory(true); }
+  if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') && !e.target.closest('button')){ e.preventDefault(); e.stopPropagation(); storyStep && storyStep(); }
+});
+async function playPrologue(kind){
+  await showCuts(kind === 'short' ? PROLOGUE.slice(4) : PROLOGUE, '틴을 깨우러 가자!');
+  TIN.seen = true; saveTin();
+}
+async function playFinale(){
+  /* the 11th finished episode may be any one: the finale voices live in the 11화 bundle.
+     The download takes real time, so the lesson may have moved on (→ give up, it stays pending) or be paused (→ wait) */
+  const t = token, slow = SPLIT && !gotBundle.has('e10');
+  if (slow) caption('틴이 눈을 뜨려고 해…');
+  try { await loadBundle('e10'); await decode(['tin_see', 'tin_thanks']); } catch(e){}
+  if (t !== token) return false;
+  if (slow) caption('');
+  while (paused && t === token) await new Promise(r => setTimeout(r, 100));
+  if (t !== token) return false;
+  return showCuts(FINALE);
+}
+/* the bridge (level 5) and finale (level 11) cuts are saved as pending the moment the level is reached and cleared only
+   once the child has seen them, so 처음부터 다시 보기 / 회차 바꾸기 / closing the app during the end screen can't lose them:
+   a pending cut is shown at the next full-run intro instead */
+const pendingFor = (prev, lvl) => prev === 4 && lvl === 5 ? 'bridge' : prev === 10 && lvl === 11 ? 'finale' : null;
+function getPending(){
+  let v = null; try { v = localStorage.getItem('tinPending'); } catch(e){}
+  return v === 'bridge' && TIN.level >= 5 ? v : v === 'finale' && TIN.level === 11 ? v : null;
+}
+function setPending(v){ try { v ? localStorage.setItem('tinPending', v) : localStorage.removeItem('tinPending'); } catch(e){} }
+async function playPending(kind){ if (await (kind === 'bridge' ? showCuts(BRIDGE) : playFinale())) setPending(null); }
+/* "이야기 다시 보기": any time; an active lesson is paused first and stays paused afterwards */
+async function replayStory(){
+  if (storyEnd) return;
+  if (lessonRunning() && !paused) pause(false);
+  await playPrologue('long');
+}
+document.querySelectorAll('[data-story]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); replayStory(); }));
+/* intro of a full run: the prologue (long the first time, short in 1화 after that) */
+async function maybePrologue(){
+  if (!(fullRun && mode === 'learn')) return;
+  const t = token, pk = getPending();
+  if (pk){ await playPending(pk); if (t !== token) throw ABORT; return; }   // instead of the prologue, not on top of it
+  const k = prologueKind(TIN, ep);
+  if (!k) return;
+  await playPrologue(k);
+  if (t !== token) throw ABORT;
+}
 let curKey = null;
 function setLetter(k, hint){
   curKey = k;
@@ -1043,11 +1221,34 @@ function addCard(w){
 }
 const done = new Set();
 function paintStickers(flash, k){ [...$('stickers').children].forEach(s => { s.classList.toggle('got', done.has(s.dataset.k)); if (flash && s.dataset.k === k) anim(s, 'got'); }); }
-function sticker(k){ done.add(k); paintStickers(true, k); }
+function sticker(k){ done.add(k); paintStickers(true, k); stickerFly(k); }
+/* a firefly flies from the sticker into Tin's lamp (0.9s); in 6~10화 three rust flakes drop off too */
+function stickerFly(k){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const from = [...$('stickers').children].find(s => s.dataset.k === k), lamp = $('tin').querySelector('.tin-lamp');
+  if (!from || !lamp) return;
+  const sr = stage.getBoundingClientRect(), a = from.getBoundingClientRect(), b = lamp.getBoundingClientRect();
+  const x0 = a.left + a.width / 2 - sr.left, y0 = a.top + a.height / 2 - sr.top, x1 = b.left + b.width / 2 - sr.left, y1 = b.top + b.height / 2 - sr.top;
+  const f = document.createElement('i'); f.className = 'firefly';
+  [['--x0', x0], ['--y0', y0], ['--x1', x1], ['--y1', y1], ['--xm', (x0 + x1) / 2], ['--ym', Math.min(y0, y1) - sr.width * .06]].forEach(([n, v]) => f.style.setProperty(n, v.toFixed(1) + 'px'));
+  stage.appendChild(f);
+  setTimeout(() => { f.remove(); tinBeat(); }, 900);
+  if (ep < 5 || ep > 9) return;
+  const body = $('tin').getBoundingClientRect();
+  for (let j = 0; j < 3; j++){
+    const r = document.createElement('i'); r.className = 'rust';
+    r.style.left = (body.left - sr.left + body.width * (.3 + j * .2)).toFixed(1) + 'px';
+    r.style.top = (body.top - sr.top + body.height * (.35 + j * .1)).toFixed(1) + 'px';
+    r.style.setProperty('--dx', ((j - 1) * 1.5) + 'cqw');
+    r.style.animationDelay = (.9 + j * .12) + 's';
+    stage.appendChild(r);
+    setTimeout(() => r.remove(), 2200);
+  }
+}
 function resetStage(){
   stopLesson(); stopTap(); duck(false);
   letterEl.classList.remove('on'); cards.innerHTML = ''; caption('');
-  bubble('cw'); bubble('mc');
+  bubble('cw'); bubble('tin'); closeStory();
   ['review','quiz'].forEach(id => $(id).classList.remove('on')); $('end').classList.remove('on');
   quizState = null; buildState = null; realState = null; curKey = null; hideBoard();
 }
@@ -1083,10 +1284,11 @@ stage.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' '
 
 /* ---------- scenes ---------- */
 async function sIntro(){
+  await maybePrologue();
   stage.classList.add('away'); await wait(.3);
   stage.classList.remove('away'); sfx('sfx_whoosh'); await wait(1.1);
-  waveHand(); hop();
-  bubble('cw', '안녕! 나랑 뭉치랑<br>영어 소리 찾으러 가자!');
+  waveHand(); tinBeat();
+  bubble('cw', TIN.level === 0 ? '틴이 잠결에<br>소리를 웅얼거려.' : '틴이랑<br>영어 소리 찾으러 가자!');
   duck(true); await say('intro', .4); duck(false);
   bubble('cw');
   caption(`오늘은 <em>${EK().join(' ')}</em> ${EK().length === 6 ? '여섯' : '다섯'} 글자!`);
@@ -1098,7 +1300,7 @@ async function sLetter(k){
   sfx('sfx_whoosh'); setLetter(k, false); await wait(.55);
   sfx('sfx_chime'); await wait(.9);
   duck(true);
-  await say(k, .4, () => (TIM[k] || []).forEach((sec, i) => wait(sec).then(() => { anim(g, 'pulse'); if (i === 1) hop(); }).catch(() => {})));
+  await say(k, .4, () => (TIM[k] || []).forEach((sec, i) => wait(sec).then(() => { anim(g, 'pulse'); if (i === 1) tinBeat(); }).catch(() => {})));
   letterEl.querySelector('.hint').classList.add('on');
   await wait(.4);
   for (const w of d.words){
@@ -1113,11 +1315,11 @@ async function sLetter(k){
     if (el.classList.contains('card')) el.classList.add('lit'); else anim(el, 'pulse');
     await say(n, .1);
     if (MIC.want) await sayBack(n, el);
-    else { bubble('cw', '따라 말해 봐!', 1.8); await wait(2); }
-    bubble('cw'); el.classList.remove('lit'); await wait(.2);
+    else { backBubble('따라 말해 봐!', '', 1.8); await wait(2); }
+    backBubble(); el.classList.remove('lit'); await wait(.2);
   }
   duck(false);
-  sticker(k); sfx('sfx_right'); waveHand(); hop(); await wait(1.3);
+  sticker(k); sfx('sfx_right'); waveHand(); tinBeat(); await wait(1.3);
   letterEl.classList.remove('on'); cards.innerHTML = ''; await wait(.4);
 }
 async function sReview(){
@@ -1150,16 +1352,38 @@ async function sQuiz(){
 function pick(btn){
   const s = quizState; if (!s || s.solved || paused) return;
   if (btn.dataset.w === s.q.a){
-    s.solved = true; btn.classList.add('right'); sfx('sfx_right'); confetti(60); hop(); playTap(fresh(PRAISE));
+    s.solved = true; btn.classList.add('right'); sfx('sfx_right'); confetti(60); tinBeat(); playTap(fresh(PRAISE));
   } else {
     s.wrong++; anim(btn, 'shake'); sfx('sfx_wrong'); playTap(fresh(RETRY));
     if (s.wrong >= 2) $('choices').querySelector(`[data-w="${s.q.a}"]`).classList.add('hint');
   }
 }
 async function sEnd(){
-  $('end').classList.add('on'); sfx('sfx_chime'); confetti(140); waveHand(); hop();
+  /* saved right away so leaving during the goodbye still keeps the restore */
+  const prev = TIN.level, again = TIN.done.includes(ep), r = tinFinish(TIN, ep, fullRun);
+  if (r.gained){ TIN = r.st; saveTin(); const pk = pendingFor(prev, TIN.level); if (pk) setPending(pk); }
+  $('end').classList.add('on'); sfx('sfx_chime'); confetti(140); waveHand(); tinBeat();
   await wait(.6); duck(true); await say('bye', .3); duck(false);
-  bubble('mc', 'Baa!'); sfx('sfx_baa'); hop(); await wait(1.4); bubble('mc');
+  bubble('tin', '삐빅!'); sfx('sfx_beep'); tinBeat(); await wait(1.4); bubble('tin');
+  await tinRestore(r, prev, again);
+}
+/* the big restore at the end of an episode (A-5): new pose, Tin's line (+ his English voice if it is loaded),
+   the bridge cut at level 5 and the finale at level 11 */
+async function tinRestore(r, prev, again){
+  if (r.gained){
+    const lvl = TIN.level;
+    if (lvl !== prev){ paintTin(lvl); tinBeat(); confetti(60); sfx('sfx_chime'); await wait(.8); }
+    const line = tinLine(lvl, ep);
+    if (line.ko){
+      bubble('tin', line.ko); tinBeat();
+      if (line.en && BUF[line.en]) await say(line.en, .3);
+      await wait(2.6); bubble('tin');
+    }
+    const pk = pendingFor(prev, lvl);
+    if (pk){ await playPending(pk); await wait(.3); }
+  } else if (again){
+    caption(TIN_AGAIN); tinBeat(); await wait(2.4); caption('');   // a narrator line about Tin, so a caption, not his bubble
+  }
 }
 const SCENE = {intro:sIntro, review:sReview, quiz:sQuiz, end:sEnd};
 /* ---------- stage 2 scenes: blend, build, real-or-fake, story (6~11화, in the forest) ---------- */
@@ -1178,14 +1402,16 @@ function solvedBy(get){
 }
 async function readIt(w, el){
   if (MIC.want) await sayBack(w, el);
-  else { bubble('cw', '읽어 봐!', 1.8); await wait(2); bubble('cw'); }
+  else { backBubble('읽어 봐!', '', 1.8); await wait(2); backBubble(); }
 }
 
 async function sIntro2(){
   const b = B();
+  await maybePrologue();
   stage.classList.add('away'); await wait(.3);
   stage.classList.remove('away'); sfx('sfx_whoosh'); await wait(1.1);
-  waveHand(); hop();
+  if (needsCart(TIN.level, ep)){ caption('채원이가 수레에 태워<br>데려왔어!'); await wait(2.4); caption(''); }
+  waveHand(); tinBeat();
   bubble('cw', '숲속에 들어왔어!<br>소리를 합쳐서 읽어 보자!');
   duck(true); await say('blend_intro', .4);
   bubble('cw');
@@ -1218,7 +1444,7 @@ async function sFamily(i){
     c.classList.remove('lit'); await wait(.2);
   }
   duck(false);
-  sticker('fam' + i); sfx('sfx_right'); hop(); await wait(1.2);
+  sticker('fam' + i); sfx('sfx_right'); tinBeat(); await wait(1.2);
   hideBoard(); cards.innerHTML = ''; await wait(.4);
 }
 /* c... a... t... -> slower to faster -> cat */
@@ -1265,7 +1491,7 @@ function tapBuild(btn){
     btn.disabled = true; btn.classList.remove('hint');
     const slot = board.querySelectorAll('.slot')[s.i]; slot.textContent = btn.dataset.c; slot.classList.add('fill');
     s.i++; s.wrong = 0;
-    if (s.i === s.w.length){ s.solved = true; sfx('sfx_right'); confetti(40); hop(); playTap(s.w); setTimeout(() => s === buildState && playTap(fresh(PRAISE)), 900); }
+    if (s.i === s.w.length){ s.solved = true; sfx('sfx_right'); confetti(40); tinBeat(); playTap(s.w); setTimeout(() => s === buildState && playTap(fresh(PRAISE)), 900); }
     else playTap(phOf(btn.dataset.c));
   } else {
     anim(btn, 'shake'); sfx('sfx_wrong'); s.wrong++;
@@ -1293,14 +1519,14 @@ function pickReal(el){
   const s = realState; if (!s || s.solved || paused) return;
   if (el.dataset.n === s.real){
     s.solved = true; el.classList.add('right'); el.querySelector('.pic').innerHTML = icon(s.real);
-    sfx('sfx_right'); confetti(40); hop(); playTap(fresh(PRAISE));
+    sfx('sfx_right'); confetti(40); tinBeat(); playTap(fresh(PRAISE));
   } else {
     s.wrong++; anim(el, 'shake'); el.classList.add('nope'); sfx('sfx_wrong'); playTap(el.dataset.n);
     el.insertAdjacentHTML('beforeend', '<span class="tag">가짜 단어!</span>');
   }
 }
 /* the island story: read along with the highlight, then read it out loud */
-const NAMES = ['chaewon', 'moongchi'];
+const NAMES = ['chaewon', 'tin'];
 function sentenceOk(said, text){
   const want = text.toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w && !NAMES.includes(w));
   const got = said.toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean);
@@ -1329,7 +1555,7 @@ async function sStory(){
     await wait(.3);
   }
   duck(false);
-  sticker('story'); sfx('sfx_right'); hop(); await wait(1.2);
+  sticker('story'); sfx('sfx_right'); tinBeat(); await wait(1.2);
   hideBoard(); await wait(.4);
 }
 const SCENE2 = {intro:sIntro2, blend:sBlend, build:sBuild, real:sReal, story:sStory, end:sEnd};
@@ -1359,9 +1585,11 @@ board.addEventListener('click', e => {
 const scene = id => L[id] ? sLetter(id) : lv() === 2 ? (id.startsWith('fam') ? sFamily(+id.slice(3)) : SCENE2[id]()) : SCENE[id]();
 
 /* ---------- learn-mode runner ---------- */
-let curCh = 0, finished = false;
+let curCh = 0, finished = false, fullRun = false;
 async function runFrom(i){
   const t = ++token; finished = false;
+  fullRun = i === 0 && mode === 'learn';   // only a run from the very start counts for Tin's restore
+  paintTin(TIN.level);
   paused = false; document.body.classList.remove('paused');
   resetStage();
   done.clear(); CH.slice(1, i).forEach(([id]) => { if (L[id] || /^fam|^story/.test(id)) done.add(id); }); paintStickers();
@@ -1384,7 +1612,7 @@ function pause(byTap){
 }
 function resume(){
   if (!paused) return;
-  paused = false; stopTap(); duck(false);
+  paused = false; stopTap(); duck(false); closeStory();
   if (ctx) ctx.resume();
   document.body.classList.remove('paused'); setPP();
 }
@@ -1515,7 +1743,7 @@ showMicState();
 $('full').addEventListener('click', () => { const r = stage.requestFullscreen || stage.webkitRequestFullscreen; if (r) { try { const p = r.call(stage); p && p.catch && p.catch(()=>{}); } catch(e){} } });
 const joyT = {};
 function joy(id, ms){ const el = $(id); el.classList.add('happy'); clearTimeout(joyT[id]); joyT[id] = setTimeout(() => el.classList.remove('happy'), ms); }
-$('mc').addEventListener('click', () => { joy('mc', 1300); anim(document.querySelector('.mc-hop'), 'jump'); });
+$('tin').addEventListener('click', () => { $('tin').classList.remove('beat'); animFor($('tin'), 'tap', 950); });   // lamp flash + jump, no sound
 $('cw').addEventListener('click', () => { joy('cw', 1800); waveHand(); });
 $('choices').addEventListener('click', e => { const b = e.target.closest('.choice'); if (b) pick(b); });
 $('qagain').addEventListener('click', () => quizState && playTap(L[quizState.q.k].ph));
@@ -1538,6 +1766,15 @@ function step(){
   for (const p of parts){ p.x += p.vx; p.y += p.vy; p.a += p.va; p.vy += .03; fc.save(); fc.translate(p.x, p.y); fc.rotate(p.a); fc.fillStyle = p.c; fc.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); fc.restore(); }
   if (parts.length) requestAnimationFrame(step); else { fxOn = false; fc.clearRect(0, 0, fx.width, fx.height); }
 }
+if (IMG.bg_sea) document.querySelector('.bg.island').src = IMG.bg_sea;
+if (IMG.bg_forest) document.querySelector('.bg.forest').src = IMG.bg_forest;
+['base','blink','happy','wave'].forEach(f => setSprite(document.querySelector('.cw-' + f), 'cw_' + f));
+paintTin(TIN.level);
+/* parent setting: pick Tin's restore level by hand (in case the saved progress was lost); finished episodes stay as they are */
+const tinSel = $('tinLv');
+tinSel.innerHTML = Array.from({length:12}, (_, n) => `<option value="${n}">${n}단계</option>`).join('');
+tinSel.value = TIN.level;
+tinSel.addEventListener('change', () => { TIN.level = Math.max(0, Math.min(11, +tinSel.value || 0)); saveTin(); setPending(null); paintTin(TIN.level); });
 paintEp(); setPP();
 </script>
 
