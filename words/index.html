@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2540">
+<meta name="robots" content="noindex, nofollow">
+<title>채원이의 섬 학교 단어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* 학교 단어: the sea picture fills the screen, the lesson sits on a cream panel, Chaewon and Tin stand bottom right */
+:root{
+  color-scheme: light;
+  --night:#1b2540;
+  --night-2:#26335a;
+  --ink:#2b3a55;
+  --cream:#fff8ec;
+  --coral:#e8604c;
+  --sea:#3fa7b5;
+  --sun:#ffd45c;
+  --leaf:#5cae5a;
+  --muted:#6b7894;
+  --f-letter:'Andika','Comic Sans MS','Trebuchet MS',sans-serif;
+  --f-kid:'Jua','Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --f-body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  /* sprite scale: screen px per source px, the same for Chaewon and Tin */
+  --k:min(.05vh,.042vw);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#bfe6ee;color:var(--ink)}
+body{font-family:var(--f-body);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0}
+.app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+
+/* top: back to phonics, title, unit picker */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 16px;border-radius:14px;background:var(--night-2);color:var(--cream);font:400 18px/1 var(--f-kid);text-decoration:none}
+.back svg{width:20px;height:20px}
+.top h1{margin:0;font:400 clamp(22px,3.2vw,30px)/1.1 var(--f-kid);color:var(--ink);text-shadow:0 2px 0 var(--cream)}
+.units{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.units button{height:48px;padding:0 18px;border-radius:14px;border:3px solid var(--ink);background:rgba(255,248,236,.85);color:var(--ink);font:400 18px/1 var(--f-kid);cursor:pointer}
+.units button[aria-pressed="true"]{background:var(--sun)}
+.units button b{font-family:var(--f-letter);font-weight:700;margin-left:4px}
+
+/* tabs + panel; the panel keeps clear of the characters */
+.main{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;margin-right:calc(560 * var(--k))}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;min-height:56px;border:0;border-radius:16px 16px 6px 6px;background:rgba(43,58,85,.75);color:var(--cream);font:400 clamp(18px,2.4vw,24px)/1 var(--f-kid);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--cream);color:var(--ink);box-shadow:0 -3px 0 var(--coral) inset}
+.panel{flex:1;min-height:0;overflow:auto;background:rgba(255,248,236,.94);border-radius:6px 6px 20px 20px;padding:20px 22px;box-shadow:0 10px 30px rgba(27,37,64,.25)}
+.pane[hidden]{display:none}
+.uhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.uhead .no{font:400 18px/1 var(--f-kid);background:var(--sun);padding:6px 12px;border-radius:99px}
+.uhead .en{font:700 clamp(22px,3vw,30px)/1.1 var(--f-letter)}
+.uhead .ko{font:400 18px/1 var(--f-kid);color:var(--muted)}
+.soon{font:400 clamp(18px,2.2vw,22px)/1.5 var(--f-kid);color:var(--muted);margin:24px 0 0}
+/* word cards: tap = word, tap again = example sentence opens */
+.cardbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.cardbar .hint{font:400 17px/1.3 var(--f-kid);color:var(--muted)}
+#playAll{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border:0;border-radius:16px;background:var(--coral);color:#fff;font:400 20px/1 var(--f-kid);cursor:pointer;box-shadow:0 4px 0 #b3402f}
+#playAll svg{width:20px;height:20px}
+#playAll[aria-pressed="true"]{background:var(--night-2);box-shadow:0 4px 0 #111a30}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:start}
+.card{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:10px 8px 12px;border:3px solid #e6dccb;border-radius:18px;background:#fff;color:var(--ink);cursor:pointer;font:inherit;text-align:center;word-break:keep-all;transition:transform .15s,border-color .15s,box-shadow .15s}
+.card svg{width:min(100%,104px);height:auto;display:block}
+.card .w{font:700 clamp(28px,3.4vw,36px)/1.1 var(--f-letter)}
+.card .ko{font:400 16px/1.25 var(--f-kid);color:var(--muted)}
+.card .ex{display:block;margin-top:6px;padding-top:8px;border-top:2px dashed #e6dccb;width:100%}
+.card .ex[hidden]{display:none}
+.card .ex b{display:block;font:700 19px/1.3 var(--f-letter)}
+.card .ex i{display:block;font:400 15px/1.35 var(--f-kid);font-style:normal;color:var(--muted);margin-top:4px}
+.card[aria-expanded="true"]{border-color:var(--sea)}
+.card.on{border-color:var(--coral);transform:scale(1.04);box-shadow:0 6px 16px rgba(232,96,76,.3)}
+/* story: one line per page = picture (or a soft colour panel) + sentence (unit words coloured, the word being read lit) + Korean */
+.story{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;text-align:center}
+button,.story{touch-action:manipulation}
+.spic{width:min(100%,calc(34vh * 16 / 9));aspect-ratio:16/9;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(43,58,85,.08)}
+.spic img{width:100%;height:100%;object-fit:cover;display:block}
+.sent{margin:6px 0 0;font:700 clamp(26px,3.6vw,38px)/1.35 var(--f-letter)}
+.sent span{padding:0 3px;border-radius:8px;transition:background .15s}
+.sent .uw{color:var(--coral)}
+.sent .hl{background:var(--sun)}
+.sko{margin:0;font:400 clamp(17px,2vw,20px)/1.4 var(--f-kid);color:var(--muted);word-break:keep-all}
+.spic.end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+.spic.end b{font:400 clamp(34px,5vw,52px)/1 var(--f-kid);color:var(--ink)}
+.spic.end span{font:400 clamp(18px,2.2vw,22px)/1.4 var(--f-kid);color:var(--muted);word-break:keep-all}
+.snav{display:flex;align-items:center;gap:12px;margin-top:14px}
+.snav button{min-height:52px;padding:0 20px;border:0;border-radius:16px;font:400 20px/1 var(--f-kid);cursor:pointer}
+#sRestart{background:#e6dccb;color:var(--ink)}
+#sNext{background:var(--coral);color:#fff;box-shadow:0 4px 0 #b3402f}
+#sNext[hidden]{display:none}
+.sdots{flex:1;text-align:center;font:400 18px/1 var(--f-kid);color:var(--muted)}
+
+/* dictation: hear the word, spell it on the on-screen a–z keyboard (no device keyboard pops up) */
+.dintro,.ddone{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.dlead{margin:4px 0 0;font:400 clamp(18px,2.2vw,22px)/1.45 var(--f-kid);color:var(--muted);word-break:keep-all}
+.dbig,.dsub{min-height:58px;padding:0 26px;border:0;border-radius:18px;font:400 22px/1 var(--f-kid);cursor:pointer}
+.dbig{background:var(--coral);color:#fff;box-shadow:0 4px 0 #b3402f}
+.dsub{background:#e6dccb;color:var(--ink)}
+.dbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.dtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dprog{font:400 20px/1 var(--f-kid);background:var(--sun);padding:8px 14px;border-radius:99px}
+.dstars{flex:1;min-width:0;color:#f0b400;font-size:24px;letter-spacing:2px;text-shadow:0 1px 0 #b98a00}
+.dhear{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 20px;border:0;border-radius:16px;background:var(--sea);color:#fff;font:400 22px/1 var(--f-kid);cursor:pointer;box-shadow:0 4px 0 #2b7f8a}
+.dhear svg{width:24px;height:24px}
+.dhint{min-height:56px;padding:0 18px;border:3px solid #e6dccb;border-radius:16px;background:#fff;color:var(--muted);font:400 18px/1 var(--f-kid);cursor:pointer}
+.dko{min-height:1.4em;margin:6px 0 0;font:400 19px/1.4 var(--f-kid);color:var(--muted);text-align:center;word-break:keep-all}
+.dans{min-height:68px;margin:2px auto 0;max-width:520px;display:flex;align-items:center;justify-content:center;border-bottom:4px solid var(--ink);font:700 clamp(40px,6vw,54px)/1 var(--f-letter);letter-spacing:4px}
+.dans .ph{font:400 20px/1 var(--f-kid);letter-spacing:0;color:#b8b0a2}
+.dans .car{display:inline-block;width:3px;height:.85em;margin-left:4px;background:var(--coral);animation:car 1s steps(1) infinite}
+@keyframes car{50%{opacity:0}}
+.dfb{min-height:96px;margin:8px 0 0;text-align:center}
+.dmarks{font:700 clamp(30px,4vw,40px)/1.15 var(--f-letter);letter-spacing:3px}
+.m-ok{color:var(--leaf)}
+.m-wrong{color:var(--coral);text-decoration:underline 3px;text-underline-offset:4px}
+.m-miss{color:var(--sea)}
+.m-extra{color:#aaa196;text-decoration:line-through 3px}
+.dleg{margin:2px 0 0;font:400 14px/1.3 var(--f-kid);color:var(--muted)}
+.dleg i{font-style:normal}
+.dfix{margin:4px 0 0;font:400 20px/1.4 var(--f-kid);word-break:keep-all}
+.dfix b{font:700 28px/1 var(--f-letter);letter-spacing:2px;margin:0 4px}
+.dgood{margin:10px 0 0;font:400 28px/1.3 var(--f-kid);color:var(--leaf)}
+.dgood b{font:700 34px/1 var(--f-letter);margin-left:6px}
+.dnext{margin-top:8px}
+.dkeys{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;max-width:720px;margin:8px auto 0;touch-action:manipulation}
+.dkeys button{min-height:54px;padding:0;border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #d8cdb9,inset 0 0 0 2px #e6dccb;color:var(--ink);font:700 28px/1 var(--f-letter);cursor:pointer;touch-action:manipulation}
+.dkeys button:active{transform:translateY(2px);box-shadow:0 1px 0 #d8cdb9,inset 0 0 0 2px #e6dccb}
+.dkeys .dbs{background:#e6dccb;font:400 18px/1 var(--f-kid)}
+.dkeys .dok{grid-column:1/-1;background:var(--leaf);color:#fff;font:400 24px/1 var(--f-kid);box-shadow:0 4px 0 #3f8a3e}
+.dkeys button:disabled{opacity:.45;cursor:default;transform:none}
+.dscore{margin:0;font:400 24px/1.2 var(--f-kid)}
+.dscore b{font:700 64px/1 var(--f-letter);color:var(--coral)}
+.dmsg{margin:0;font:400 20px/1.4 var(--f-kid);word-break:keep-all}
+.dhist{width:100%;max-width:520px;padding:12px 16px;border:3px solid #e6dccb;border-radius:16px;background:#fff;text-align:left}
+.dhl{margin:0 0 6px;font:400 17px/1.3 var(--f-kid);color:var(--muted)}
+.dbars{display:flex;align-items:flex-end;gap:12px;margin:0 0 10px}
+.dbar{display:flex;flex-direction:column;align-items:center;gap:4px;width:40px;font:700 16px/1 var(--f-letter)}
+.dbar i{display:block;width:100%;background:var(--sea);border-radius:8px 8px 3px 3px}
+.dbar:last-child i{background:var(--coral)}
+.dmiss{display:flex;gap:8px;flex-wrap:wrap}
+.dmiss span{padding:6px 12px;border-radius:99px;background:#fdf0d2;font:700 20px/1 var(--f-letter)}
+.dmiss small{margin-left:6px;font:400 14px/1 var(--f-kid);color:var(--muted)}
+
+/* characters (same sprites and one scale, as on the phonics page) */
+.chars{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:12px;z-index:2;display:flex;align-items:flex-end;gap:calc(20 * var(--k));pointer-events:none}
+.char{position:relative;cursor:pointer;pointer-events:auto}
+.char img{position:absolute;bottom:0;display:block;width:calc(var(--w,200) * var(--k));height:auto;max-width:none;pointer-events:none;-webkit-user-drag:none}
+#cw{width:calc(187 * var(--k));height:calc(679 * var(--k))}
+#tin{width:calc(310 * var(--k));height:calc(445 * var(--k))}
+.cw-body,.tin-body{position:absolute;inset:0;transform-origin:50% 100%}
+.cw-body{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-1.6%)}}
+#cw img{right:0}
+.cw-blink,.cw-happy,.cw-wave{opacity:0}
+.cw-blink{animation:blink 4.2s linear infinite}
+@keyframes blink{0%,96.4%{opacity:0}96.5%,100%{opacity:1}}
+.cw-happy{transition:opacity .12s}
+.happy .cw-happy{opacity:1}
+.happy .cw-blink{visibility:hidden}
+.waving .cw-wave{animation:frameOn .45s 4}
+.waving .cw-base,.waving .cw-happy,.waving .cw-blink{animation:frameOff .45s 4}
+@keyframes frameOn{from,to{opacity:1}}
+@keyframes frameOff{from,to{opacity:0}}
+#tin img{left:50%;transform:translateX(-50%)}
+.tin-over{opacity:0}
+.tin-lamp{position:absolute;left:calc(50% + var(--lx,0) * var(--k));bottom:calc(var(--lb,400) * var(--k));width:calc(120 * var(--k));height:calc(120 * var(--k));transform:translate(-50%,50%);pointer-events:none}
+.tin-lamp::before,.tin-lamp::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,246,190,.85) 0,rgba(255,214,92,.45) 30%,rgba(255,214,92,0) 70%);mix-blend-mode:screen;opacity:0}
+.lit .tin-lamp::before{opacity:1;animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{opacity:.55;transform:scale(.85)}}
+.tap .tin-lamp::after{animation:flash .6s ease-out}
+@keyframes flash{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(2.2)}100%{opacity:0;transform:scale(1.2)}}
+#tin:not(.lit).tap .tin-lamp::after{animation:flicker .6s ease-out}
+@keyframes flicker{0%{opacity:0;transform:scale(.4)}25%{opacity:.33;transform:scale(.75)}100%{opacity:0;transform:scale(.5)}}
+/* Tin's short word after each story line */
+.tin-say{position:absolute;left:50%;bottom:100%;padding:6px 14px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font:400 20px/1.1 var(--f-kid);white-space:nowrap;opacity:0;transform:translateX(-50%);pointer-events:none}
+.tin-say::after{content:"";position:absolute;left:50%;top:100%;border:8px solid transparent;border-top-color:var(--ink);transform:translateX(-50%)}
+.tin-say.show{animation:say 1.7s ease-out}
+@keyframes say{0%{opacity:0;transform:translateX(-50%) scale(.6)}12%,80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1)}}
+.tap .tin-body{animation:jump .9s cubic-bezier(.3,.7,.4,1)}
+@keyframes jump{0%{transform:none}15%{transform:translateY(4%) scale(1.06,.92)}45%{transform:translateY(-38%) rotate(-6deg) scale(.96,1.05)}70%{transform:translateY(0) scale(1.08,.9)}85%{transform:translateY(-8%)}100%{transform:none}}
+
+/* start screen: one tap wakes the sound (iPad needs a tap before any audio) */
+#start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(255,248,236,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .5s;padding:20px;text-align:center}
+#start.gone{opacity:0;pointer-events:none}
+#start .tag{font:400 20px/1 var(--f-kid);background:var(--sun);padding:8px 18px;border-radius:99px}
+#start h2{margin:0;font:400 clamp(44px,8vw,76px)/1.05 var(--f-kid);text-shadow:0 4px 0 var(--cream),0 0 24px rgba(255,255,255,.8)}
+#playBig{width:clamp(96px,13vw,130px);aspect-ratio:1;border-radius:50%;border:0;background:var(--coral);display:grid;place-items:center;cursor:pointer;box-shadow:0 7px 0 #b3402f;animation:pulse 1.6s ease-in-out infinite}
+#playBig svg{width:45%;margin-left:12%}
+@keyframes pulse{40%{transform:scale(1.08)}}
+#loadMsg{font:400 20px/1.3 var(--f-kid);opacity:.75;min-height:1.3em}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+
+/* portrait (iPad upright): the panel goes full width and stops above the characters */
+@media (max-aspect-ratio:1/1){
+  .main{margin-right:0;margin-bottom:calc(690 * var(--k))}
+}
+@media (prefers-reduced-motion:reduce){.cw-body,#playBig,.lit .tin-lamp::before{animation:none}.tap .tin-body{animation-duration:.01s}.tin-lamp::after{animation:none!important}}
+</style>
+
+<img class="bg" alt="" aria-hidden="true">
+<div class="app">
+  <div class="top">
+    <a class="back" href="../"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 L6 10 L12 16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>파닉스로</a>
+    <h1>학교 단어</h1>
+    <div class="units" id="units" role="group" aria-label="단원 고르기"></div>
+  </div>
+  <div class="main">
+    <div class="tabs" role="tablist" aria-label="연습 고르기">
+      <button type="button" role="tab" id="tabCards" aria-controls="paneCards" aria-selected="true">단어 카드</button>
+      <button type="button" role="tab" id="tabStory" aria-controls="paneStory" aria-selected="false">이야기</button>
+      <button type="button" role="tab" id="tabDict" aria-controls="paneDict" aria-selected="false">받아쓰기</button>
+    </div>
+    <div class="panel">
+      <div class="uhead" id="uhead"></div>
+      <div class="pane" id="paneCards" role="tabpanel" aria-labelledby="tabCards"><div class="cardbar"><button type="button" id="playAll" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 L17 10 L4 18Z" fill="#fff"/></svg><span>다 같이 듣기</span></button><span class="hint">카드를 누르면 단어, 한 번 더 누르면 예문이 나와요.</span></div><div class="cards" id="cards"></div></div>
+      <div class="pane" id="paneStory" role="tabpanel" aria-labelledby="tabStory" hidden><div class="story" id="story" title="눌러서 다음"></div><div class="snav"><button type="button" id="sRestart">처음부터</button><span class="sdots" id="sDots"></span><button type="button" id="sNext">다음</button></div></div>
+      <div class="pane" id="paneDict" role="tabpanel" aria-labelledby="tabDict" hidden><div id="dict"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="chars">
+  <div class="char" id="tin" title="틴" role="img" aria-label="틴"><div class="tin-body">
+    <img class="tin-base" alt=""><img class="tin-over" alt=""><i class="tin-lamp"></i>
+  </div><span class="tin-say" id="tinSay" aria-live="polite"></span></div>
+  <div class="char" id="cw" title="채원이" role="img" aria-label="채원이"><div class="cw-body">
+    <img class="cw-base" alt=""><img class="cw-blink" alt=""><img class="cw-happy" alt=""><img class="cw-wave" alt="">
+  </div></div>
+</div>
+
+<div id="start">
+  <div class="tag">채원이의 섬</div>
+  <h2>학교 단어</h2>
+  <button type="button" id="playBig" aria-label="시작하기"><svg viewBox="0 0 20 20"><path d="M3 1.5 L18 10 L3 18.5Z" fill="#fff"/></svg></button>
+  <div id="loadMsg">눌러서 시작해요</div>
+</div>
+
+<script>
+const AUD = {};
+const IMG = {"bg_forest":"../img/bg_forest.webp","bg_sea":"../img/bg_sea.webp","bridge":"../img/bridge.webp","cw_base":"../img/cw_base.webp","cw_blink":"../img/cw_blink.webp","cw_happy":"../img/cw_happy.webp","cw_wave":"../img/cw_wave.webp","fin_1":"../img/fin_1.webp","fin_2":"../img/fin_2.webp","fin_3":"../img/fin_3.webp","pro_1":"../img/pro_1.webp","pro_2":"../img/pro_2.webp","pro_3":"../img/pro_3.webp","pro_4":"../img/pro_4.webp","tin_R0":"../img/tin_R0.webp","tin_R1":"../img/tin_R1.webp","tin_R2":"../img/tin_R2.webp","tin_R3":"../img/tin_R3.webp","tin_R4":"../img/tin_R4.webp","tin_R6":"../img/tin_R6.webp","tin_R7":"../img/tin_R7.webp","w11_story_1":"../img/w11_story_1.webp","w11_story_2":"../img/w11_story_2.webp","w11_story_3":"../img/w11_story_3.webp"};
+const BUILD = '0f0eeb1efe';
+const WTIM = {"st11_1": [["Tin,", 0.0, 0.3], ["today", 0.93, 1.2], ["we", 1.2, 1.4], ["play", 1.4, 1.66], ["a", 1.66, 1.82], ["game", 1.82, 1.96], ["at", 1.96, 2.22], ["school.", 2.22, 2.58]], "st11_2": [["My", 0.0, 0.18], ["friend", 0.18, 0.5], ["says,", 0.5, 0.92], ["\"Cloudy!", 1.38, 2.06], ["Windy!\"", 2.36, 2.88]], "st11_3": [["I", 0.0, 0.26], ["say,", 0.26, 0.66], ["\"Raining!", 1.14, 1.48], ["Snowing!\"", 2.04, 2.68]], "st11_4": [["Hot!", 0.0, 0.42], ["I", 1.2, 1.4], ["am", 1.4, 1.6], ["hot.", 1.6, 2.02], ["Cold!", 2.8, 3.34], ["I", 3.92, 4.1], ["am", 4.1, 4.28], ["cold.", 4.28, 4.72]], "st11_5": [["Sunny!", 0.0, 0.44], ["We", 0.96, 1.26], ["go", 1.26, 1.48], ["outside", 1.48, 1.98], ["and", 1.98, 2.42], ["play.", 2.42, 2.7]], "st11_6": [["Tin,", 0.0, 0.36], ["it", 0.86, 1.08], ["is", 1.08, 1.22], ["so", 1.22, 1.56], ["fun", 1.56, 1.94], ["with", 1.94, 2.36], ["friends!", 2.36, 2.7]]};   // story word timings {clip: [[word, start, end], …]} from audio/timing_words.json
+/* 틴 복구 상태 로직 (DOM 없음) */
+const TIN_AGAIN = '틴이 또 와 줘서<br>기쁘대!';
+const TIN_LINES = [
+  null,
+  {ko: '채원아…?<br>목소리가 들렸어, 반짝.', en: 'tin_hi'},
+  {ko: '고개를 들었어!<br>바닷바람이 시원해.', en: null},
+  {ko: '팔이 움직여!<br>삐빅, 삐빅!', en: null},
+  {ko: '이제 손도 흔들 수 있어.', en: 'robot'},
+  {ko: '걸을 수 있어!<br>채원아, 손 잡아 줄래?', en: 'tin_walk'},
+  {ko: '생각났어! 옛날엔<br>배들한테 불을 비췄어.', en: null},
+  {ko: '할아버지가 날<br>"틴"이라고 불렀어. 깡통이래!', en: null},
+  {ko: '할아버지 곁에<br>귀가 긴 강아지가 있었어.', en: null},
+  {ko: '오두막에 너트가 있었어!<br>눈 유리도 찾았어.', en: null},
+  {ko: '빨강 하양 줄무늬…<br>할아버지 책갈피야!', en: null},
+  {ko: '', en: null}
+];
+function tinLoad(store) {
+  const blank = {level: 0, done: [], seen: false};
+  try {
+    let level = parseInt(store.getItem('tinLevel'), 10);
+    if (!isFinite(level)) level = 0;
+    level = Math.max(0, Math.min(11, level));
+    let done = [];
+    try {
+      const arr = JSON.parse(store.getItem('tinDone'));
+      if (Array.isArray(arr)) {
+        done = arr.filter(function (n, i) {
+          return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 10 && arr.indexOf(n) === i;
+        });
+      }
+    } catch (e) { done = []; }
+    return {level: level, done: done, seen: store.getItem('tinSeen') === '1'};
+  } catch (e) {
+    return blank;
+  }
+}
+function tinSave(store, st) {
+  try {
+    store.setItem('tinLevel', String(st.level));
+    store.setItem('tinDone', JSON.stringify(st.done));
+    if (st.seen) store.setItem('tinSeen', '1');
+  } catch (e) { /* 저장 오류는 무시 */ }
+}
+function tinFinish(st, ep, fullRun) {
+  if (fullRun && st.done.indexOf(ep) < 0) {
+    return {
+      st: {level: Math.min(11, st.level + 1), done: st.done.concat([ep]), seen: st.seen},
+      gained: true
+    };
+  }
+  return {st: {level: st.level, done: st.done.slice(), seen: st.seen}, gained: false};
+}
+function tinPose(level) {
+  const o = {base: 'R0', overlay: null, overlayOpacity: 0, lamp: level >= 1, eyesOpen: level === 11};
+  if (level <= 1) o.base = 'R0';
+  else if (level === 2) o.base = 'R1';
+  else if (level === 3) o.base = 'R2';
+  else if (level === 4) o.base = 'R3';
+  else if (level <= 9) { o.base = 'R4'; o.overlay = 'R6'; o.overlayOpacity = (level - 5) * 0.2; }
+  else if (level === 10) o.base = 'R6';
+  else o.base = 'R7';
+  return o;
+}
+function tinLine(level, ep) {
+  if (level === 9 && ep !== 8) return {ko: '오두막에 거의 다 왔어!<br>반짝.', en: null};
+  const l = TIN_LINES[level];
+  return l ? {ko: l.ko, en: l.en} : {ko: '', en: null};
+}
+function speakerFor(level) { return level >= 1 ? 'tin' : 'cw'; }
+function needsCart(level, ep) { return ep >= 5 && level < 5; }
+function prologueKind(st, ep) {
+  if (!st.seen) return 'long';
+  return ep === 0 ? 'short' : null;
+}
+
+/* 학교 단어 단원 데이터 (DOM 없음). 음성 클립: 단어 w_<word>, 예문 x_<word>, 이야기 st<no>_<n> */
+const UNITS = [
+  {
+    id: 'u11', no: 11, title: "It's Snowing", ko: '날씨',
+    words: [
+      {w: 'sunny', ko: '맑은, 화창한', ex: 'It is sunny today.', exKo: '오늘은 날씨가 맑아요.'},
+      {w: 'cloudy', ko: '흐린, 구름 낀', ex: 'It is cloudy today.', exKo: '오늘은 구름이 많아서 흐려요.'},
+      {w: 'windy', ko: '바람이 부는', ex: 'It is very windy.', exKo: '바람이 아주 많이 불어요.'},
+      {w: 'raining', ko: '비가 오는', ex: 'It is raining outside.', exKo: '밖에 비가 오고 있어요.'},
+      {w: 'snowing', ko: '눈이 오는', ex: 'Look, it is snowing!', exKo: '봐요, 눈이 오고 있어요!'},
+      {w: 'hot', ko: '더운, 뜨거운', ex: 'It is very hot today.', exKo: '오늘은 아주 더워요.'},
+      {w: 'cold', ko: '추운, 차가운', ex: 'It is cold today.', exKo: '오늘은 추워요.'}
+    ],
+    story: [
+      {en: 'Tin, today we play a game at school.', ko: '틴, 오늘 우리는 학교에서 게임을 해.'},
+      {en: 'My friend says, "Cloudy! Windy!"', ko: '내 친구가 "흐려! 바람 불어!" 하고 말해.'},
+      {en: 'I say, "Raining! Snowing!"', ko: '나는 "비 와! 눈 와!" 하고 말해.'},
+      {en: 'Hot! I am hot. Cold! I am cold.', ko: '더워! 나는 더워. 추워! 나는 추워.'},
+      {en: 'Sunny! We go outside and play.', ko: '맑아! 우리는 밖에 나가서 놀아.'},
+      {en: 'Tin, it is so fun with friends!', ko: '틴, 친구들이랑 하니까 정말 재미있어!'}
+    ]
+  }
+];
+
+/* 학교 단어 판정·기록 로직 (DOM 없음). words_content.js의 UNITS와 함께 쓴다. */
+const WORDS_KEY = 'wordsHist';
+
+function clipsForUnit(unit) {
+  const out = [];
+  unit.words.forEach(function (x) { out.push('w_' + x.w); });
+  unit.words.forEach(function (x) { out.push('x_' + x.w); });
+  unit.story.forEach(function (_, i) { out.push('st' + unit.no + '_' + (i + 1)); });
+  return out.filter(function (c, i) { return out.indexOf(c) === i; });
+}
+
+function checkSpelling(target, typed) {
+  const a = String(target == null ? '' : target).trim().toLowerCase();
+  const b = String(typed == null ? '' : typed).trim().toLowerCase();
+  const n = a.length, m = b.length;
+  const d = [];
+  for (let i = 0; i <= n; i++) {
+    d.push([]);
+    for (let j = 0; j <= m; j++) {
+      if (i === 0) d[i][j] = j;
+      else if (j === 0) d[i][j] = i;
+      else d[i][j] = Math.min(
+        d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+        d[i - 1][j] + 1,
+        d[i][j - 1] + 1
+      );
+    }
+  }
+  const marks = [];
+  let i = n, j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && d[i][j] === d[i - 1][j - 1]) {
+      marks.push({ch: b[j - 1], state: 'ok'}); i--; j--;
+    } else if (i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + 1) {
+      marks.push({ch: b[j - 1], state: 'wrong'}); i--; j--;
+    } else if (i > 0 && d[i][j] === d[i - 1][j] + 1) {
+      marks.push({ch: a[i - 1], state: 'missing'}); i--;
+    } else {
+      marks.push({ch: b[j - 1], state: 'extra'}); j--;
+    }
+  }
+  marks.reverse();
+  return {ok: a === b && n > 0, marks: marks};
+}
+
+function loadHist(store) {
+  try {
+    const h = JSON.parse(store.getItem(WORDS_KEY));
+    if (!h || typeof h !== 'object' || Array.isArray(h)) return {};
+    const out = {};
+    Object.keys(h).forEach(function (id) {
+      const e = h[id];
+      if (!e || typeof e !== 'object') return;
+      const tries = Array.isArray(e.tries) ? e.tries.filter(function (x) { return typeof x === 'number' && isFinite(x); }).slice(-5) : [];
+      const miss = {};
+      if (e.miss && typeof e.miss === 'object') {
+        Object.keys(e.miss).forEach(function (w) {
+          if (typeof e.miss[w] === 'number' && e.miss[w] > 0) miss[w] = e.miss[w];
+        });
+      }
+      out[id] = {tries: tries, miss: miss};
+    });
+    return out;
+  } catch (e) {
+    return {};
+  }
+}
+
+function recordTry(hist, unitId, score, missedWords) {
+  const out = {};
+  Object.keys(hist || {}).forEach(function (id) {
+    out[id] = {tries: hist[id].tries.slice(), miss: Object.assign({}, hist[id].miss)};
+  });
+  const e = out[unitId] || {tries: [], miss: {}};
+  e.tries = e.tries.concat([score]).slice(-5);
+  (missedWords || []).forEach(function (w) { e.miss[w] = (e.miss[w] || 0) + 1; });
+  out[unitId] = e;
+  return out;
+}
+
+function saveHist(store, hist) {
+  try { store.setItem(WORDS_KEY, JSON.stringify(hist)); } catch (e) { /* 저장 오류는 무시 */ }
+}
+
+/* 학교 단어 pictures (11과 날씨), same 120x120 flat style as the phonics icons_*.js; self-contained (only the words page uses it) */
+const WICON = (() => {
+  const eye = (x, y, r = 4) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.25}" fill="#2a1f1c"/><circle cx="${x + r * .35}" cy="${y - r * .45}" r="${r * .35}" fill="#fff"/>`;
+  const smile = (x, y, w = 7) => `<path d="M${x - w} ${y} q${w} ${w * .8} ${w * 2} 0" stroke="#7a3b32" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  const rays = (cx, cy, r1, r2, n, color, sw) => Array.from({length: n}, (_, i) => {
+    const a = i * 2 * Math.PI / n, c = Math.cos(a), s = Math.sin(a);
+    return `<path d="M${(cx + c * r1).toFixed(1)} ${(cy + s * r1).toFixed(1)} L${(cx + c * r2).toFixed(1)} ${(cy + s * r2).toFixed(1)}" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`;
+  }).join('');
+  const drop = (x, y, s = 1) => `<path d="M${x} ${y - 8 * s} C${x - 6 * s} ${y} ${x - 6 * s} ${y + 6 * s} ${x} ${y + 6 * s} C${x + 6 * s} ${y + 6 * s} ${x + 6 * s} ${y} ${x} ${y - 8 * s}Z" fill="#3fa7b5"/>`;
+  const flake = (x, y, r, color = '#5aa9d6', sw = 3) => [0, 60, 120].map(d => `<g transform="rotate(${d} ${x} ${y})"><path d="M${x} ${y - r} V${y + r} M${x - r * .3} ${y - r * .7} L${x} ${y - r * .45} L${x + r * .3} ${y - r * .7} M${x - r * .3} ${y + r * .7} L${x} ${y + r * .45} L${x + r * .3} ${y + r * .7}" stroke="${color}" stroke-width="${sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('');
+  /* thermometer: x = tube centre, top = where the coloured column starts */
+  const therm = (x, top, color) => `<rect x="${x - 12}" y="12" width="24" height="80" rx="12" fill="#fff" stroke="#2b3a55" stroke-width="3.5"/><rect x="${x - 6}" y="${top}" width="12" height="${96 - top}" rx="6" fill="${color}"/><circle cx="${x}" cy="96" r="16" fill="${color}" stroke="#2b3a55" stroke-width="3.5"/><circle cx="${x - 5}" cy="91" r="4" fill="#fff" opacity=".55"/><path d="M${x + 14} 28 h7 M${x + 14} 42 h5 M${x + 14} 56 h7 M${x + 14} 70 h5" stroke="#2b3a55" stroke-width="2.5" stroke-linecap="round"/>`;
+  return {
+    sunny:()=>`${rays(60, 60, 38, 52, 10, '#f6a43c', 7)}<circle cx="60" cy="60" r="31" fill="#ffd45c"/><circle cx="60" cy="60" r="31" fill="none" stroke="#f6a43c" stroke-width="3"/><path d="M40 48 q6 -14 20 -16" stroke="#fff3c4" stroke-width="5" fill="none" stroke-linecap="round"/>${eye(50, 58, 3.8)}${eye(70, 58, 3.8)}${smile(60, 70, 8)}<circle cx="40" cy="70" r="5" fill="#f6a08a" opacity=".7"/><circle cx="80" cy="70" r="5" fill="#f6a08a" opacity=".7"/>`,
+    cloudy:()=>`<g fill="#cfd8e3"><circle cx="78" cy="38" r="16"/><circle cx="96" cy="44" r="12"/><rect x="66" y="40" width="42" height="16" rx="8"/></g><g fill="#9aa6b6"><circle cx="38" cy="70" r="20"/><circle cx="62" cy="58" r="26"/><circle cx="86" cy="70" r="20"/><rect x="18" y="66" width="88" height="28" rx="14"/></g><path d="M42 58 q6 -14 18 -16" stroke="#b9c3d0" stroke-width="5" fill="none" stroke-linecap="round"/>${eye(54, 74, 3.4)}${eye(72, 74, 3.4)}<path d="M57 85 q6 -3 12 0" stroke="#5b6475" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    windy:()=>`<g stroke-width="7" fill="none" stroke-linecap="round"><path d="M10 44 H70 c16 0 18 -22 4 -24 c-9 -1 -13 8 -7 12" stroke="#3fa7b5"/><path d="M18 66 H90 c16 0 18 22 4 24 c-9 1 -13 -8 -7 -12" stroke="#7ec4d0"/><path d="M10 88 H46 c12 0 14 16 3 17" stroke="#3fa7b5"/></g><g transform="rotate(-30 98 38)"><ellipse cx="98" cy="38" rx="12" ry="6" fill="#5cae5a"/><path d="M87 38 H109" stroke="#3f8a40" stroke-width="2"/></g><g transform="rotate(25 80 104)"><ellipse cx="80" cy="104" rx="10" ry="5" fill="#8cc46a"/><path d="M71 104 H89" stroke="#5c9a40" stroke-width="2"/></g>`,
+    raining:()=>`<path d="M60 58 V96 q0 10 -9 10 q-8 0 -8 -8" stroke="#2b3a55" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 58 C14 30 36 16 60 16 C84 16 106 30 106 58 C99 52 91 52 84 58 C77 52 67 52 60 58 C53 52 43 52 36 58 C29 52 21 52 14 58Z" fill="#e8604c"/><path d="M60 16 C48 28 44 42 48 56 C52 54 56 55 60 58 C64 55 68 54 72 56 C76 42 72 28 60 16Z" fill="#ffd45c"/><circle cx="60" cy="14" r="4" fill="#2b3a55"/>${drop(20, 80)}${drop(32, 100, .9)}${drop(86, 80)}${drop(102, 98, .9)}${drop(76, 104, .8)}${drop(14, 108, .7)}`,
+    snowing:()=>`${flake(20, 22, 9)}${flake(100, 20, 8)}${flake(16, 66, 7)}${flake(104, 62, 9)}${flake(102, 104, 6)}<circle cx="60" cy="88" r="24" fill="#f4f9fd" stroke="#9ab3c6" stroke-width="3"/><circle cx="60" cy="48" r="17" fill="#f4f9fd" stroke="#9ab3c6" stroke-width="3"/><path d="M44 62 q16 8 32 0 l2 6 q-18 8 -36 0Z" fill="#e8604c"/><path d="M70 64 l6 14 l6 -4 l-6 -12Z" fill="#e8604c"/>${eye(54, 45, 2.8)}${eye(66, 45, 2.8)}<path d="M60 50 l13 3 l-13 3Z" fill="#f08a24"/><circle cx="60" cy="82" r="2.6" fill="#2b3a55"/><circle cx="60" cy="94" r="2.6" fill="#2b3a55"/><path d="M38 84 L20 74 M82 84 L100 74" stroke="#8a5a3b" stroke-width="3.5" stroke-linecap="round"/>`,
+    hot:()=>`${rays(92, 30, 18, 26, 8, '#f6a43c', 4.5)}<circle cx="92" cy="30" r="14" fill="#ffd45c"/>${therm(44, 22, '#e8604c')}<g stroke="#f6a43c" stroke-width="4" fill="none" stroke-linecap="round"><path d="M80 72 q5 -6 0 -12 t0 -12"/><path d="M96 82 q5 -6 0 -12 t0 -12"/><path d="M112 72 q5 -6 0 -12 t0 -12"/></g>`,
+    cold:()=>`${flake(92, 32, 20, '#5aa9d6', 4)}${therm(44, 72, '#3f7fd0')}<path d="M74 70 h40 l-4 10 l-3 -6 l-4 12 l-4 -12 l-4 8 l-4 -8 l-4 14 l-4 -14 l-3 6 l-3 -8Z" fill="#bfe6ee" stroke="#7ec4d0" stroke-width="2" stroke-linejoin="round"/><g fill="#9fd3e6"><circle cx="84" cy="102" r="3"/><circle cx="100" cy="96" r="2.4"/><circle cx="108" cy="108" r="2.8"/></g>`
+  };
+})();
+
+const $ = id => document.getElementById(id);
+
+/* ---------- audio: one file per unit (aud/u11.json); a missing clip just stays silent ---------- */
+let ctx, gV, started = false, busy = false, tapSrc = null;
+const BUF = {}, gotBundle = new Set();
+async function initAudio(){
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  try { ctx.resume(); } catch(e){}
+  gV = ctx.createGain(); gV.gain.value = 1; gV.connect(ctx.destination);
+}
+async function loadBundle(b){
+  if (gotBundle.has(b)) return;
+  const r = await fetch(`aud/${b}.json?v=${BUILD}`);
+  if (!r.ok) throw new Error('audio ' + b);
+  Object.assign(AUD, await r.json()); gotBundle.add(b);
+}
+async function decode(names){
+  await Promise.all(names.filter(k => AUD[k] && !BUF[k]).map(async k => {
+    const bin = Uint8Array.from(atob(AUD[k]), c => c.charCodeAt(0));
+    BUF[k] = await new Promise((ok, no) => ctx.decodeAudioData(bin.buffer, ok, no));
+  }));
+}
+async function useUnit(u){ await loadBundle(u.id); await decode(clipsForUnit(u)); }
+/* tapped sounds are exclusive: a new one cuts the old one (returns 0 when the clip is missing) */
+function playTap(name){
+  stopTap();
+  if (!ctx || !BUF[name]) return 0;
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});   // iPad: woken again after lock / app switch
+  tapSrc = ctx.createBufferSource(); tapSrc.buffer = BUF[name]; tapSrc.connect(gV); tapSrc.start();
+  return BUF[name].duration;
+}
+function stopTap(){ if (tapSrc){ try{ tapSrc.stop() }catch(e){} tapSrc = null; } }
+
+/* ---------- sprites (as on the phonics page) ---------- */
+function setSprite(img, key, done){
+  const src = IMG[key];
+  if (!src){ img.removeAttribute('src'); return; }
+  const fit = () => { if (!img.naturalWidth) return; img.style.setProperty('--w', img.naturalWidth); done && done(img); };
+  img.onload = fit;
+  if (img.getAttribute('src') !== src) img.src = src;
+  if (img.complete) fit();
+}
+const TIN_LAMP = {R0:[.67,.105], R1:[.516,.074], R2:[.452,.082], R3:[.549,.091], R4:[.556,.074], R6:[.555,.063], R7:[.68,.09]};
+function paintTin(level){
+  const pose = tinPose(level), el = $('tin'), base = el.querySelector('.tin-base'), over = el.querySelector('.tin-over'), lamp = el.querySelector('.tin-lamp');
+  setSprite(base, 'tin_' + pose.base, img => {
+    const f = TIN_LAMP[pose.base] || [.5, .08];
+    lamp.style.setProperty('--lx', ((f[0] - .5) * img.naturalWidth).toFixed(1));
+    lamp.style.setProperty('--lb', ((1 - f[1]) * img.naturalHeight).toFixed(1));
+  });
+  if (pose.overlay){ setSprite(over, 'tin_' + pose.overlay); over.style.opacity = pose.overlayOpacity; }
+  else { over.removeAttribute('src'); over.style.opacity = 0; }
+  el.classList.toggle('lit', !!pose.lamp);
+}
+function anim(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+const classT = {};
+function animFor(el, cls, ms){ anim(el, cls); const k = el.id + cls; clearTimeout(classT[k]); classT[k] = setTimeout(() => el.classList.remove(cls), ms); }
+function cwJoy(){ const el = $('cw'); el.classList.add('happy'); clearTimeout(classT.cwJoy); classT.cwJoy = setTimeout(() => el.classList.remove('happy'), 1800); animFor(el, 'waving', 1850); }
+/* Tin only shows the restore level saved by the phonics page (same site, same storage); this page never changes it */
+const TIN = (() => { try { return tinLoad(localStorage); } catch(e){ return tinLoad(null); } })();
+
+/* ---------- units + tabs ---------- */
+let unit = UNITS[0];
+function paintUnits(){
+  $('units').innerHTML = UNITS.map(u => `<button type="button" data-unit="${u.id}" aria-pressed="${u === unit}">${u.no}과 <b>${u.title}</b></button>`).join('');
+  $('uhead').innerHTML = `<span class="no">${unit.no}과 · ${unit.ko}</span><span class="en">${unit.title}</span><span class="ko">단어 ${unit.words.length}개</span>`;
+  $('cards').innerHTML = unit.words.map((x, i) => `<button type="button" class="card" data-i="${i}" aria-expanded="false">${wicon(x.w)}<span class="w">${x.w}</span><span class="ko">${x.ko}</span><span class="ex" hidden><b>${x.ex}</b><i>${x.exKo}</i></span></button>`).join('');
+}
+async function pickUnit(id){
+  const u = UNITS.find(x => x.id === id);
+  if (!u || u === unit) return;
+  unit = u; stopAll(); stopTap(); paintUnits();
+  sAt = 0; if (!$('paneStory').hidden) storyShow(0);
+  dReset(); if (!$('paneDict').hidden) dRender();
+  if (started) try { await useUnit(u); } catch(e){}
+}
+function pickTab(tab){
+  document.querySelectorAll('[role="tab"]').forEach(t => {
+    const on = t === tab; t.setAttribute('aria-selected', on); $(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  stopAll(); stopTap();
+  if (tab.id === 'tabStory') storyShow(sAt); else stopStory();
+  if (tab.id === 'tabDict'){ dRender(); if (D.phase === 'word' && !D.lock) dHear(); }   // back mid-word: hear the word again
+}
+
+/* ---------- word cards: 1st tap = word, 2nd tap = example opens, 3rd tap = closes + word again ---------- */
+const wicon = w => WICON[w] ? `<svg viewBox="0 0 120 120" aria-hidden="true">${WICON[w]()}</svg>` : '';
+let flashT = 0;
+/* light up one card while its sound plays (at least .8 s, so it still shows when the clip is missing) */
+function flash(card, sec){
+  document.querySelectorAll('.card.on').forEach(c => c.classList.remove('on'));
+  clearTimeout(flashT);
+  if (!card) return;
+  card.classList.add('on');
+  flashT = setTimeout(() => card.classList.remove('on'), Math.max(sec, .8) * 1000);
+}
+function tapCard(card){
+  const x = unit.words[card.dataset.i], ex = card.querySelector('.ex');
+  let sec;
+  if (!card.dataset.heard){ card.dataset.heard = 1; sec = playTap('w_' + x.w); }
+  else if (ex.hidden){ ex.hidden = false; card.setAttribute('aria-expanded', true); sec = playTap('x_' + x.w); }
+  else { ex.hidden = true; card.setAttribute('aria-expanded', false); sec = playTap('w_' + x.w); }
+  flash(card, sec); cwJoy();
+}
+/* 다 같이 듣기: the words in order, each card lit; any tap or tab change stops it */
+let allOn = false, allT = 0;
+function stopAll(){
+  if (!allOn) return;
+  allOn = false; clearTimeout(allT); stopTap(); flash(null);
+  $('playAll').setAttribute('aria-pressed', false);
+}
+function playAll(){
+  const cards = [...document.querySelectorAll('.card')];
+  allOn = true; $('playAll').setAttribute('aria-pressed', true); cwJoy();
+  const step = i => {
+    if (i >= cards.length) return stopAll();
+    const sec = playTap('w_' + unit.words[i].w) || .8;
+    flash(cards[i], sec + .4);
+    allT = setTimeout(() => step(i + 1), (sec + .45) * 1000);
+  };
+  step(0);
+}
+
+/* ---------- story: one line per page, tap or 다음 goes on; unit words coloured, the word being read lit, Tin reacts after each line ---------- */
+const STORY_PICS = {u11: [1, 1, 2, 2, 3, 3]};   // picture w<no>_story_<n> for each line (made in Task 6); missing = colour panel
+const STORY_SKY = ['#dff1f6', '#fdf0d2', '#e4f3de'];
+const TIN_SAYS = ['우와!', '반짝!', '좋아!', '재밌다!', '오호!', '멋져!'];
+const bare = w => w.toLowerCase().replace(/[^a-z]/g, '');
+let sAt = 0, sT = [];
+function stopStory(){ sT.forEach(clearTimeout); sT = []; document.querySelectorAll('.sent .hl').forEach(s => s.classList.remove('hl')); }
+function tinSay(text){ $('tinSay').textContent = text; animFor($('tinSay'), 'show', 1750); animFor($('tin'), 'tap', 950); }
+function storyShow(i){
+  stopStory(); stopTap(); sAt = i;
+  const n = unit.story.length, end = i >= n;
+  if (end){
+    $('story').innerHTML = `<div class="spic end" style="background:${STORY_SKY[0]}"><b>이야기 끝!</b><span>틴이 채원이의 학교 이야기를 아주 좋아해요.</span></div>`;
+    tinSay('또 들려줘!'); cwJoy();
+  } else {
+    const x = unit.story[i], k = (STORY_PICS[unit.id] || [])[i] || 1, src = IMG['w' + unit.no + '_story_' + k];
+    const uw = new Set(unit.words.map(y => y.w));
+    $('story').innerHTML = `<div class="spic" style="background:${STORY_SKY[(k - 1) % STORY_SKY.length]}">${src ? `<img src="${src}" alt="">` : ''}</div>
+      <p class="sent" lang="en">${x.en.split(' ').map((w, j) => `<span data-i="${j}"${uw.has(bare(w)) ? ' class="uw"' : ''}>${w}</span>`).join(' ')}</p><p class="sko">${x.ko}</p>`;
+    storyRead(i);
+  }
+  $('sNext').hidden = end;
+  $('sDots').textContent = end ? '끝' : `${i + 1} / ${n}`;
+}
+/* like the phonics readLine: word timings when they match the words, else spread evenly (2.5 s when there is no clip yet) */
+function storyRead(i){
+  const id = 'st' + unit.no + '_' + (i + 1), sp = [...$('story').querySelectorAll('.sent span')], tw = WTIM[id] || [];
+  const dur = playTap(id) || 2.5;
+  const at = tw.length === sp.length ? tw.map(x => Math.max(0, x[1])) : sp.map((_, j) => j * dur / sp.length);
+  const lite = j => { sp.forEach(s => s.classList.remove('hl')); if (j >= 0) sp[j].classList.add('hl'); };
+  at.forEach((sec, j) => sT.push(setTimeout(() => lite(j), sec * 1000)));
+  sT.push(setTimeout(() => { lite(-1); tinSay(TIN_SAYS[i % TIN_SAYS.length]); }, dur * 1000 + 150));
+}
+/* a fast double tap must not skip a line: ignore a 2nd 다음 within 350 ms */
+let sNextAt = 0;
+function storyNext(){
+  const t = Date.now(); if (t - sNextAt < 350) return; sNextAt = t;
+  if (sAt < unit.story.length) storyShow(sAt + 1);
+}
+
+/* ---------- 받아쓰기: 7 words shuffled; hear → spell → 확인. Wrong once = see the marks + the answer, one more try (right then = praise, but still missed); only first-try right counts ---------- */
+const STORE = (() => { try { return localStorage; } catch(e){ return null; } })();   // Safari private mode: no history, page still works
+const D_CHEER = ['맞았어!', '최고야!', '잘했어!', '멋져!'], D_SOFT = ['괜찮아!', '거의 다 왔어!', '한 번 더!'];
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+const pick = a => a[Math.floor(Math.random() * a.length)];
+let D = {phase: 'intro'}, dT = 0, dShownAt = 0;   // dShownAt: when 다음 changed the screen (double-tap guard)
+function dShuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function dReset(){ clearTimeout(dT); D = {phase: 'intro'}; }
+/* full = all unit words (saved to the history); a 틀린 단어만 round is practice only */
+function dStart(words, full){ clearTimeout(dT); D = {phase: 'word', q: dShuffle(words), at: 0, ok: 0, miss: [], full}; dWord(true); }
+function dWord(sound){ Object.assign(D, {typed: '', tries: 0, hint: false, lock: false, fb: ''}); dRender(); if (sound) dHear(); }
+function dHear(){ playTap('w_' + D.q[D.at].w); }   // playTap cuts the previous sound, so fast taps never overlap
+function cwSmile(){ const el = $('cw'); el.classList.add('happy'); clearTimeout(classT.cwJoy); classT.cwJoy = setTimeout(() => el.classList.remove('happy'), 1200); }
+const dMarks = ms => `<div class="dmarks" lang="en">${ms.map(m => m.state === 'missing' ? '<span class="m-miss">_</span>' : `<span class="m-${m.state}">${m.ch}</span>`).join('')}</div>`
+  + `<p class="dleg"><i class="m-wrong">빨강</i> 틀린 글자 · <i class="m-miss">_</i> 빠진 글자 · <i class="m-extra">회색</i> 없어도 되는 글자</p>`;
+function dHist(){
+  const h = loadHist(STORE)[unit.id], n = unit.words.length;
+  if (!h || !h.tries.length) return '<div class="dhist"><p class="dhl">아직 기록이 없어요. 첫 받아쓰기를 해 봐요!</p></div>';
+  const top = Object.keys(h.miss).sort((a, b) => h.miss[b] - h.miss[a]).slice(0, 3);
+  return `<div class="dhist"><p class="dhl">최근 점수 (${n}개 중)</p><div class="dbars">${h.tries.map(s => `<span class="dbar"><b>${s}</b><i style="height:${Math.max(4, Math.round(s / n * 64))}px"></i></span>`).join('')}</div>`
+    + (top.length ? `<p class="dhl">자주 틀린 단어</p><div class="dmiss">${top.map(w => `<span lang="en">${w}<small>${h.miss[w]}번</small></span>`).join('')}</div>` : '') + '</div>';
+}
+function dRender(){
+  const el = $('dict');
+  if (D.phase === 'intro'){
+    el.innerHTML = `<div class="dintro"><p class="dlead">단어를 잘 듣고 알파벳으로 써 봐요.<br>단어 ${unit.words.length}개가 섞여서 나와요.</p><button type="button" class="dbig" data-act="go">받아쓰기 시작</button>${dHist()}</div>`;
+    return;
+  }
+  if (D.phase === 'done'){
+    const n = D.q.length, all = D.ok === n;
+    el.innerHTML = `<div class="ddone"><p class="dscore">${D.full ? '' : '틀린 단어 다시 하기<br>'}처음에 맞힌 단어 <b>${D.ok}</b> / ${n}</p>
+      <p class="dmsg">${all ? '다 맞았어요! 최고예요!' : '잘했어요! 틀린 단어는 한 번 더 해 봐요.'}</p>
+      ${all ? '' : `<div class="dmiss">${D.miss.map(w => `<span lang="en">${w}</span>`).join('')}</div>`}
+      <div class="dbtns">${all ? '' : '<button type="button" class="dbig" data-act="retry">틀린 단어만 다시 하기</button>'}<button type="button" class="${all ? 'dbig' : 'dsub'}" data-act="go">처음부터 다시</button></div>
+      ${dHist()}</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="dtop"><span class="dprog">${D.at + 1} / ${D.q.length}</span><span class="dstars" aria-label="처음에 맞힌 단어 ${D.ok}개">${'★'.repeat(D.ok)}</span>
+      <button type="button" class="dhear" data-act="hear">${SPK}다시 듣기</button><button type="button" class="dhint" data-act="hint">힌트</button></div>
+    <p class="dko" id="dKo"></p><div class="dans" id="dAns" lang="en" aria-live="polite"></div><div class="dfb" id="dFb" aria-live="polite"></div>
+    <div class="dkeys" id="dKeys">${'abcdefghijklmnopqrstuvwxyz'.split('').map(k => `<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" class="dbs" data-k="bs">지우기</button><button type="button" class="dok" data-k="ok">확인</button></div>`;
+  dPaint();
+}
+function dPaint(){
+  $('dKo').textContent = D.hint ? '뜻: ' + D.q[D.at].ko : '';
+  $('dAns').innerHTML = D.typed ? D.typed + '<span class="car"></span>' : '<span class="ph">듣고 써 봐요</span>';
+  $('dFb').innerHTML = D.fb;
+  $('dKeys').querySelectorAll('button').forEach(b => b.disabled = D.lock);
+}
+function dKey(k){
+  if (D.lock) return;
+  if (k === 'ok') return dCheck();
+  if (k === 'bs') D.typed = D.typed.slice(0, -1);
+  else if (D.typed.length < 12) D.typed += k;
+  dPaint();
+}
+function dCheck(){
+  if (!D.typed) return;
+  const x = D.q[D.at], r = checkSpelling(x.w, D.typed);
+  if (r.ok){
+    if (D.tries) D.miss.push(x.w); else D.ok++;   // right only after seeing the answer = praise, not a point
+    D.lock = true;
+    D.fb = `<p class="dgood">★ ${D.tries ? '이번엔 맞았어요!' : '맞았어요!'}<b lang="en">${x.w}</b></p>`;
+    dRender(); cwJoy(); tinSay(pick(D_CHEER));
+    dT = setTimeout(dNext, 1600);
+    return;
+  }
+  if (!D.tries){
+    D.tries = 1; D.typed = '';
+    D.fb = dMarks(r.marks) + `<p class="dfix">정답은<b lang="en">${x.w}</b>! 한 번 더 써 볼까요?</p>`;
+  } else {
+    D.miss.push(x.w); D.lock = true;
+    D.fb = dMarks(r.marks) + `<p class="dfix">정답은<b lang="en">${x.w}</b>! 다음에 또 해 봐요.</p><button type="button" class="dbig dnext" data-act="next">다음</button>`;
+  }
+  dPaint(); cwSmile(); tinSay(D.lock ? '괜찮아!' : pick(D_SOFT));
+}
+function dNext(){
+  clearTimeout(dT); dShownAt = Date.now();
+  if (D.at + 1 < D.q.length){ D.at++; dWord(!$('paneDict').hidden); return; }
+  D.phase = 'done';
+  if (D.full) saveHist(STORE, recordTry(loadHist(STORE), unit.id, D.ok, D.miss));
+  dRender();
+  if (!$('paneDict').hidden){ if (!D.miss.length){ cwJoy(); tinSay('다 맞았어!'); } else tinSay('잘했어!'); }
+}
+
+/* ---------- start ---------- */
+async function start(){
+  if (busy || started) return; busy = true;
+  $('loadMsg').textContent = '소리를 준비하고 있어요…';
+  try { await initAudio(); } catch(e){}
+  /* sounds are optional: if the unit file is missing the words still show, just without sound */
+  try { await useUnit(unit); } catch(e){}
+  started = true; busy = false;
+  $('start').classList.add('gone');
+}
+$('playBig').addEventListener('click', start);
+$('units').addEventListener('click', e => { const b = e.target.closest('[data-unit]'); if (b) pickUnit(b.dataset.unit); });
+document.querySelectorAll('[role="tab"]').forEach(t => t.addEventListener('click', () => pickTab(t)));
+$('cw').addEventListener('click', cwJoy);
+/* while 다 같이 듣기 runs, a tap first stops it; a tap on a card or the button only stops (doesn't start a new sound) */
+document.addEventListener('click', e => {
+  if (!allOn) return;
+  stopAll();
+  if (e.target.closest('.card,#playAll')){ e.stopPropagation(); e.preventDefault(); }
+}, true);
+$('playAll').addEventListener('click', playAll);
+$('cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) tapCard(c); });
+$('story').addEventListener('click', storyNext);
+$('sNext').addEventListener('click', storyNext);
+$('sRestart').addEventListener('click', () => storyShow(0));
+$('tin').addEventListener('click', () => animFor($('tin'), 'tap', 950));
+$('dict').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (Date.now() - dShownAt < 350) return;   // 2nd tap of a double tap on 다음 lands on the new screen: ignore it
+  if (b.dataset.k) return dKey(b.dataset.k);
+  const a = b.dataset.act;
+  if (a === 'go') dStart(unit.words, true);
+  else if (a === 'retry') dStart(unit.words.filter(x => D.miss.includes(x.w)), false);
+  else if (a === 'hear') dHear();
+  else if (a === 'hint'){ D.hint = true; dPaint(); }
+  else if (a === 'next') dNext();
+});
+
+if (IMG.bg_sea) document.querySelector('.bg').src = IMG.bg_sea;
+['base','blink','happy','wave'].forEach(f => setSprite(document.querySelector('.cw-' + f), 'cw_' + f));
+paintTin(TIN.level);
+paintUnits();
+dRender();
+</script>
